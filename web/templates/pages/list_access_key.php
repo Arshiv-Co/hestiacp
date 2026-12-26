@@ -26,6 +26,7 @@ if (!empty($_POST["ok"])) { ?>
 		<div class="form-container">
 			<h1 class="u-mb20"><?= tohtml( _("Access Key")) ?></h1>
 			<?php show_alert_message($_SESSION); ?>
+			<section class="form-box">
 			<?php if (!empty($key_data["ACCESS_KEY_ID"])) { ?>
 				<div class="u-mt15 u-mb10">
 					<label for="access_key_id" class="form-label"><?= tohtml( _("Access Key ID")) ?></label>
@@ -53,6 +54,7 @@ if (!empty($_POST["ok"])) { ?>
 				<label for="service" class="form-label"><?= tohtml( _("Comment")) ?></label>
 				<input type="text" class="form-control" id="service" maxlength="255" readonly value="<?= tohtml(trim($key_data["COMMENT"], "'")) ?>">
 			</div>
+			</section>
 		</div>
 
 	</form>

@@ -31,6 +31,7 @@
                 <div class="form-container">
                         <h1 class="u-mb20"><?= tohtml( _("Add DNS Zone")) ?></h1>
                         <?php show_alert_message($_SESSION); ?>
+                        <section class="form-box">
                                 <div class="u-mb10">
                                         <label for="v_domain" class="form-label"><?= tohtml( _("Domain")) ?></label>
                                         <input type="text" class="form-control" name="v_domain" id="v_domain" value="<?= tohtml(trim($v_domain, "'")) ?>" required>
@@ -69,12 +70,13 @@
                                                 </select>
                                         </div>
                                 <?php } ?>
+                        </section>
                                 <div class="u-mb20 u-mt20">
                                         <button x-on:click="showAdvanced = !showAdvanced" type="button" class="button button-secondary">
                                                 <?= tohtml( _("Advanced Options")) ?>
                                         </button>
                                 </div>
-                                <div x-cloak x-show="showAdvanced" id="advtable">
+                                <div x-cloak x-show="showAdvanced" class="form-box" id="advtable">
                                         <?php if (($_SESSION["DNS_CLUSTER"] != "yes" || $_SESSION["DNS_CLUSTER_SYSTEM"] == "hestia-zone") && $_SESSION["SUPPORT_DNSSEC"] == "yes") { ?>
                                                 <div class="form-check u-mb10">
                                                         <input class="form-check-input" type="checkbox" name="v_dnssec" id="v_dnssec" value="yes" <?php if ($v_dnssec === 'yes'){ echo ' checked'; } ?>>

@@ -24,6 +24,7 @@
 		<div class="form-container">
 			<h1 class="u-mb20"><?= tohtml( _("Configure Server")) ?>: <?= tohtml($v_service_name) ?></h1>
 			<?php show_alert_message($_SESSION); ?>
+			<section class="form-box">
 			<div class="u-mb20">
 				<label for="v_options" class="form-label"><?= tohtml($v_options_path) ?></label>
 				<textarea class="form-control u-min-height300 u-allow-resize u-console" name="v_options" id="v_options"><?= tohtml($v_options) ?></textarea>
@@ -38,6 +39,7 @@
 					<?= tohtml( _("Restart")) ?>
 				</label>
 			</div>
+			</section>
 		</div>
 
 	</form>

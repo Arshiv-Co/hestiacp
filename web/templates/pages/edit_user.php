@@ -60,6 +60,9 @@
 		<div class="form-container">
 			<h1 class="u-mb20"><?= tohtml( _("Edit User")) ?></h1>
 			<?php show_alert_message($_SESSION); ?>
+			<!-- Section: Account -->
+			<section class="form-box">
+				<h2><?= ui_text("Account") ?></h2>
 			<div class="u-mb10">
 				<label for="v_user" class="form-label"><?= tohtml( _("Username")) ?></label>
 				<input type="text" class="form-control" name="v_user" id="v_user" value="<?= tohtml(trim($v_username, "'")) ?>" disabled required>
@@ -79,6 +82,11 @@
 					<input type="hidden" name="v_email" value="<?= tohtml(trim($v_email, "'")) ?>">
 				<?php } ?>
 			</div>
+			</section>
+
+			<!-- Section: Password and login -->
+			<section class="form-box">
+				<h2><?= ui_text("Password and login") ?></h2>
 			<div class="u-mb10">
 				<label for="v_password" class="form-label">
 					<?= tohtml( _("Password")) ?>
@@ -130,6 +138,11 @@
 					<input type="text" class="form-control" name="v_login_allowed_ips" value="<?= tohtml(trim($v_login_allowed_ips, "'")) ?>" placeholder="<?= tohtml( _("For example")) ?>: 127.0.0.1,192.168.1.100">
 				</div>
 			</div>
+			</section>
+
+			<!-- Section: Preferences -->
+			<section class="form-box">
+				<h2><?= ui_text("Preferences") ?></h2>
 			<div class="u-mb10">
 				<label for="v_language" class="form-label"><?= tohtml( _("Language")) ?></label>
 				<select class="form-select" name="v_language" id="v_language" required>
@@ -163,15 +176,10 @@
 				<label for="v_user_theme" class="form-label"><?= tohtml( _("Theme")) ?></label>
 				<select class="form-select" name="v_user_theme" id="v_user_theme">
 					<?php
-						foreach ($themes as $key => $value) {
-							echo "\t\t\t\t<option value=\"".$value."\"";
-							if ((!empty($_SESSION['userTheme'])) && ( $value == $v_user_theme )) {
-								echo ' selected' ;
-							}
-							if ((empty($v_user_theme) && (!empty($_SESSION['THEME']))) && ( $value == $_SESSION['THEME'] )) {
-								echo ' selected' ;
-							}
-							echo ">".$value."</option>\n";
+						$is_dark = ($v_user_theme ?: $_SESSION["THEME"]) === "dark";
+						foreach (["default" => "Light", "dark" => "Dark"] as $value => $label) {
+							$selected = $is_dark === ($value === "dark") ? " selected" : "";
+							echo "<option value=\"$value\"$selected>" . ui_text($label) . "</option>\n";
 						}
 					?>
 				</select>
@@ -184,7 +192,12 @@
 						<option value='name' <?php if ($v_sort_order === 'name') echo 'selected' ?>><?= tohtml( _("Name")) ?></option>
 					</select>
 				</div>
+			</section>
+
 			<?php if ($_SESSION['userContext'] === 'admin') { ?>
+			<!-- Section: Package -->
+			<section class="form-box">
+				<h2><?= ui_text("Package") ?></h2>
 				<div class="u-mb20">
 					<label for="v_package" class="form-label"><?= tohtml( _("Package")) ?></label>
 					<select class="form-select" name="v_package" id="v_package" required>
@@ -200,12 +213,14 @@
 						?>
 					</select>
 				</div>
+			</section>
+
 				<div class="u-mb20">
 					<button x-on:click="showAdvanced = !showAdvanced" type="button" class="button button-secondary">
 						<?= tohtml( _("Advanced Options")) ?>
 					</button>
 				</div>
-				<div x-cloak x-show="showAdvanced">
+				<div x-cloak x-show="showAdvanced" class="form-box">
 					<div class="u-mb10">
 						<label for="v_shell" class="form-label"><?= tohtml( _("SSH Access")) ?></label>
 						<select class="form-select" name="v_shell" id="v_shell">

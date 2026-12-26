@@ -24,6 +24,7 @@
 		<div class="form-container">
 			<h1 class="u-mb20"><?= tohtml( _("Edit Backup Exclusions")) ?></h1>
 			<?php show_alert_message($_SESSION); ?>
+			<section class="form-box">
 			<div class="u-mb10">
 				<label for="v_web" class="form-label"><?= tohtml( _("Web Domains")) ?></label>
 				<textarea class="form-control" name="v_web" id="v_web" placeholder="<?= tohtml( _("Type domain name, one per line. To exclude all domains use *. To exclude specific dirs use following format: domain.tld:public_html/cache:public_html/tmp")) ?>"><?= tohtml(trim($v_web, "'")) ?></textarea>
@@ -40,6 +41,7 @@
 				<label for="v_userdir" class="form-label"><?= tohtml( _("User Directory")) ?></label>
 				<textarea class="form-control" name="v_userdir" id="v_userdir" placeholder="<?= tohtml( _("Type directory name, one per line. To exlude all dirs use *")) ?>"><?= tohtml(trim($v_userdir, "'")) ?></textarea>
 			</div>
+			</section>
 		</div>
 
 	</form>

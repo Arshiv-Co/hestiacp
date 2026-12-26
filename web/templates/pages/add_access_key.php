@@ -23,6 +23,7 @@
 		<div class="form-container">
 			<h1 class="u-mb20"><?= tohtml( _("Add Access Key")) ?></h1>
 			<?php show_alert_message($_SESSION); ?>
+			<section class="form-box">
 			<p class="u-mb10"><?= tohtml( _("Permissions")) ?></p>
 			<?php foreach ($apis as $api_name => $api_data) { ?>
 				<div class="form-check">
@@ -38,6 +39,7 @@
 				</label>
 				<input type="text" class="form-control" name="v_comment" id="v_comment" maxlength="255">
 			</div>
+			</section>
 		</div>
 
 	</form>

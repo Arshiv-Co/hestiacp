@@ -32,6 +32,7 @@
 				</p>
 			</div>
 			<?php show_alert_message($_SESSION); ?>
+			<section class="form-box">
 			<div class="u-mb20">
 				<label for="v_cmd" class="form-label"><?= tohtml( _("Command")) ?></label>
 				<input type="text" class="form-control" name="v_cmd" id="v_cmd" value="<?= tohtml(trim($v_cmd, "'")) ?>">
@@ -378,6 +379,7 @@
 					</div>
 				</div>
 			</div>
+			</section>
 		</div>
 
 	</form>

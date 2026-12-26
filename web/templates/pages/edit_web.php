@@ -51,6 +51,9 @@
 		<div class="form-container">
 			<h1 class="u-mb20"><?= tohtml( _("Edit Web Domain")) ?></h1>
 			<?php show_alert_message($_SESSION); ?>
+			<!-- Section: General -->
+			<section class="form-box">
+				<h2><?= ui_text("General") ?></h2>
 			<div class="u-mb10">
 				<label for="v_domain" class="form-label"><?= tohtml( _("Domain")) ?></label>
 				<input type="text" class="form-control" name="v_domain" id="v_domain" value="<?= tohtml(trim($v_domain, "'")) ?>" disabled required>
@@ -78,6 +81,11 @@
 					?>
 				</select>
 			</div>
+			</section>
+
+			<!-- Section: Statistics -->
+			<section class="form-box">
+				<h2><?= ui_text("Statistics") ?></h2>
 			<div class="u-mb10">
 				<label for="v_stats" class="form-label"><?= tohtml( _("Web Statistics")) ?></label>
 				<select class="form-select js-stats-select" name="v_stats" id="v_stats">
@@ -121,6 +129,11 @@
 					</div>
 				</div>
 			</div>
+			</section>
+
+			<!-- Section: Redirect -->
+			<section class="form-box">
+				<h2><?= ui_text("Redirect") ?></h2>
 			<div class="form-check u-mb10">
 				<input x-model="redirectEnabled" class="form-check-input" type="checkbox" name="v-redirect-checkbox" id="v-redirect-checkbox">
 				<label for="v-redirect-checkbox">
@@ -163,6 +176,11 @@
 					</div>
 				</div>
 			</div>
+			</section>
+
+			<!-- Section: SSL -->
+			<section class="form-box">
+				<h2><?= ui_text("SSL") ?></h2>
 			<div class="form-check u-mb10">
 				<input x-model="sslEnabled" class="form-check-input" type="checkbox" name="v_ssl" id="v_ssl">
 				<label for="v_ssl">
@@ -269,12 +287,14 @@
 					</ul>
 				<?php } ?>
 			</div>
+			</section>
+
 			<div class="u-mt15 u-mb20">
 				<button x-on:click="showAdvanced = !showAdvanced" type="button" class="button button-secondary">
 					<?= tohtml( _("Advanced Options")) ?>
 				</button>
 			</div>
-			<div x-cloak x-show="showAdvanced">
+			<div x-cloak x-show="showAdvanced" class="form-box">
 				<?php if ($_SESSION["userContext"] === "admin" || ($_SESSION["userContext"] === "user" && $_SESSION["POLICY_USER_EDIT_WEB_TEMPLATES"] === "yes")) { ?>
 					<div class="u-mb10">
 						<label for="v_template" class="form-label">

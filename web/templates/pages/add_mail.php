@@ -32,6 +32,7 @@
                 <div class="form-container">
                         <h1 class="u-mb20"><?= tohtml( _("Add Mail Domain")) ?></h1>
                         <?php show_alert_message($_SESSION); ?>
+                        <section class="form-box">
                                 <div class="u-mb20">
                                         <label for="v_domain" class="form-label"><?= tohtml( _("Domain")) ?></label>
                                         <input type="text" class="form-control" name="v_domain" id="v_domain" value="<?= tohtml(trim($v_domain, "'")) ?>" required>
@@ -121,6 +122,7 @@
                                                 </div>
                                         </div>
                                 </div>
+                        </section>
                 </div>
 
         </form>

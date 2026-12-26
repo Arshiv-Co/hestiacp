@@ -27,6 +27,7 @@
 
 	<div class="form-container">
 		<h1 class="u-mb20"><?= tohtml( _("View Public DNSSEC Key")) ?></h1>
+		<section class="form-box">
 		<div class="u-mb10">
 			<label class="form-label"><?= tohtml( _("DNSKEY Record")) ?></label>
 			<input type="text" class="form-control" value="<?= tohtml($data[$domain]["RECORD"]) ?>" readonly>
@@ -55,6 +56,7 @@
 			<label class="form-label"><?= tohtml( _("Algorithm")) ?></label>
 			<input type="text" class="form-control" value="<?= tohtml($algorithm) ?>" readonly>
 		</div>
+		</section>
 	</div>
 
 </div>

@@ -24,6 +24,7 @@
 		<div class="form-container">
 			<h1 class="u-mb20"><?= tohtml( _("Edit Database")) ?></h1>
 			<?php show_alert_message($_SESSION); ?>
+			<section class="form-box">
 			<div class="u-mb10">
 				<label for="v_database" class="form-label"><?= tohtml( _("Database")) ?></label>
 				<input type="text" class="form-control js-db-hint-database-name" name="v_database" id="v_database" value="<?= tohtml(trim($v_database, "'")) ?>" disabled>
@@ -64,6 +65,7 @@
 				<label for="v_charset" class="form-label"><?= tohtml( _("Charset")) ?></label>
 				<input type="text" class="form-control" name="v_charset" id="v_charset" value="<?= tohtml(trim($v_charset, "'")) ?>" disabled>
 			</div>
+			</section>
 		</div>
 
 	</form>

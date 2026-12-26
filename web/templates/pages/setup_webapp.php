@@ -26,6 +26,7 @@
 			<div class="form-container">
 				<h1 class="u-mb20"><?= tohtml(sprintf(_("Install %s"), $WebappInstaller->applicationName())) ?></h1>
 				<?php show_alert_message($_SESSION); ?>
+				<section class="form-box">
 				<?php if (!$WebappInstaller->isDomainRootClean()) { ?>
 					<div class="alert alert-info u-mb10" role="alert">
 						<i class="fas fa-info"></i>
@@ -119,6 +120,7 @@
 						<?php endif; ?>
 					</div>
 				<?php } ?>
+				</section>
 			</div>
 		</form>
 	<?php } ?>

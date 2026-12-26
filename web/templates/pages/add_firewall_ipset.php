@@ -67,6 +67,7 @@
 		<div class="form-container">
 			<h1 class="u-mb20"><?= tohtml( _("Add IPset IP List for Firewall")) ?></h1>
 			<?php show_alert_message($_SESSION); ?>
+			<section class="form-box">
 			<div class="u-mb10">
 				<label for="v_ipname" class="form-label"><?= tohtml( _("IP List Name")) ?></label>
 				<input type="text" class="form-control" name="v_ipname" id="v_ipname" maxlength="255" value="<?= tohtml(trim($v_ipname, "'")) ?>">
@@ -102,6 +103,7 @@
 					<option value="no" <?php if ((!empty($v_autoupdate)) && ( $v_autoupdate == "'no'" )) echo 'selected'?>><?= tohtml( _("No")) ?></option>
 				</select>
 			</div>
+			</section>
 		</div>
 
 	</form>

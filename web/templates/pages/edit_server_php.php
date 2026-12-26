@@ -24,6 +24,7 @@
 		<div class="form-container">
 			<h1 class="u-mb20"><?= tohtml( _("Configure Server")) ?>: PHP</h1>
 			<?php show_alert_message($_SESSION); ?>
+			<section class="form-box">
 			<div class="js-basic-options">
 				<div class="u-mb10">
 					<label for="v_max_execution_time" class="form-label">max_execution_time</label>
@@ -76,6 +77,7 @@
 					</label>
 				</div>
 			</div>
+			</section>
 		</div>
 
 	</form>

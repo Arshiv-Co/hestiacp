@@ -31,6 +31,7 @@
 		<div class="form-container">
 			<h1 class="u-mb20"><?= tohtml( _("Edit IP Address")) ?></h1>
 			<?php show_alert_message($_SESSION); ?>
+			<section class="form-box">
 			<div class="u-mb10">
 				<label for="v_ip" class="form-label"><?= tohtml( _("IP Address")) ?></label>
 				<input type="text" class="form-control" name="v_ip" id="v_ip" value="<?= tohtml(trim($v_ip, "'")) ?>" disabled>
@@ -76,6 +77,7 @@
 				</label>
 				<input type="text" class="form-control" name="v_nat" id="v_nat" value="<?= tohtml(trim($v_nat, "'")) ?>">
 			</div>
+			</section>
 		</div>
 
 	</form>

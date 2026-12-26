@@ -24,6 +24,7 @@
 		<div class="form-container">
 			<h1 class="u-mb20"><?= tohtml( _("Edit Firewall Rule")) ?></h1>
 			<?php show_alert_message($_SESSION); ?>
+			<section class="form-box">
 			<div class="u-mb10">
 				<label for="v_action" class="form-label"><?= tohtml( _("Action")) ?></label>
 				<select class="form-select" name="v_action" id="v_action">
@@ -67,6 +68,7 @@
 				</label>
 				<input type="text" class="form-control" name="v_comment" id="v_comment" maxlength="255" value="<?= tohtml(trim($v_comment, "'")) ?>">
 			</div>
+			</section>
 		</div>
 
 	</form>

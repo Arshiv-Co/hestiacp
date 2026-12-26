@@ -10,115 +10,37 @@ if ($_SESSION["userContext"] !== "admin") {
 	exit();
 }
 
-function end_html() {
-	echo "</pre>\n</div>\n</main>\n";
-	include $_SERVER["DOCUMENT_ROOT"] . "/templates/includes/app-footer.php";
-	echo "</div>\n";
-	include $_SERVER["DOCUMENT_ROOT"] . "/templates/includes/jump-to-top-link.php";
-	echo "</body>\n</html>\n";
-}
-
-// CPU info
-if (isset($_GET["cpu"])) {
-	$TAB = "CPU";
-	include $_SERVER["DOCUMENT_ROOT"] . "/templates/pages/list_server_info.php";
-	exec(HESTIA_CMD . "v-list-sys-cpu-status", $output, $return_var);
-	foreach ($output as $file) {
-		echo $file . "\n";
+// Reports from the server's own tools: /list/server/?cpu and so on => label, command, icon
+$reports = [
+	"cpu" => ["CPU", "v-list-sys-cpu-status", "line-cpu"],
+	"mem" => ["RAM", "v-list-sys-memory-status", "line-memory"],
+	"disk" => ["Disk", "v-list-sys-disk-status", "line-disk"],
+	"net" => ["Network", "v-list-sys-network-status", "line-traffic"],
+	"web" => empty($_SESSION["WEB_SYSTEM"]) ? null : ["Web", "v-list-sys-web-status", "line-site"],
+	"dns" => empty($_SESSION["DNS_SYSTEM"]) ? null : ["DNS", "v-list-sys-dns-status", "line-dns"],
+	"mail" => empty($_SESSION["MAIL_SYSTEM"])
+		? null
+		: ["Mail", "v-list-sys-mail-status", "line-mail"],
+	"db" => empty($_SESSION["DB_SYSTEM"])
+		? null
+		: ["Databases", "v-list-sys-db-status", "line-database"],
+];
+$reports = array_filter($reports);
+$report = array_key_first(array_intersect_key($reports, $_GET));
+if ($report !== null) {
+	exec(HESTIA_CMD . $reports[$report][1], $output, $return_var);
+	$report_text = implode("\n", $output);
+	if ($report === "web") {
+		// The web server answers with an HTML page; its fixed colours do not suit the panel
+		$report_text = str_replace(
+			['border="0"', 'bgcolor="#ffffff"', 'bgcolor="#000000"'],
+			['border="1"', "", ""],
+			$report_text,
+		);
+	} else {
+		$report_text = tohtml($report_text);
 	}
-	end_html();
-	exit();
-}
-
-// Memory info
-if (isset($_GET["mem"])) {
-	$TAB = "MEMORY";
-	include $_SERVER["DOCUMENT_ROOT"] . "/templates/pages/list_server_info.php";
-	exec(HESTIA_CMD . "v-list-sys-memory-status", $output, $return_var);
-	foreach ($output as $file) {
-		echo $file . "\n";
-	}
-	end_html();
-	exit();
-}
-
-// Disk info
-if (isset($_GET["disk"])) {
-	$TAB = "DISK";
-	include $_SERVER["DOCUMENT_ROOT"] . "/templates/pages/list_server_info.php";
-	exec(HESTIA_CMD . "v-list-sys-disk-status", $output, $return_var);
-	foreach ($output as $file) {
-		echo $file . "\n";
-	}
-	end_html();
-	exit();
-}
-
-// Network info
-if (isset($_GET["net"])) {
-	$TAB = "NETWORK";
-	include $_SERVER["DOCUMENT_ROOT"] . "/templates/pages/list_server_info.php";
-	exec(HESTIA_CMD . "v-list-sys-network-status", $output, $return_var);
-	foreach ($output as $file) {
-		echo $file . "\n";
-	}
-	end_html();
-	exit();
-}
-
-// Web info
-if (isset($_GET["web"])) {
-	$TAB = "WEB";
-	include $_SERVER["DOCUMENT_ROOT"] . "/templates/pages/list_server_info.php";
-	exec(HESTIA_CMD . "v-list-sys-web-status", $output, $return_var);
-	foreach ($output as $file) {
-		$file = str_replace('border="0"', 'border="1"', $file);
-		$file = str_replace('bgcolor="#ffffff"', "", $file);
-		$file = str_replace('bgcolor="#000000"', 'bgcolor="#282828"', $file);
-
-		echo $file . "\n";
-	}
-	end_html();
-	exit();
-}
-
-// DNS info
-if (isset($_GET["dns"])) {
-	$TAB = "DNS";
-	include $_SERVER["DOCUMENT_ROOT"] . "/templates/pages/list_server_info.php";
-	exec(HESTIA_CMD . "v-list-sys-dns-status", $output, $return_var);
-	foreach ($output as $file) {
-		echo $file . "\n";
-	}
-	end_html();
-	exit();
-}
-
-// Mail info
-if (isset($_GET["mail"])) {
-	$TAB = "MAIL";
-	include $_SERVER["DOCUMENT_ROOT"] . "/templates/pages/list_server_info.php";
-	exec(HESTIA_CMD . "v-list-sys-mail-status", $output, $return_var);
-	if ($return_var == 0) {
-		foreach ($output as $file) {
-			echo $file . "\n";
-		}
-	}
-	end_html();
-	exit();
-}
-
-// DB info
-if (isset($_GET["db"])) {
-	$TAB = "DB";
-	include $_SERVER["DOCUMENT_ROOT"] . "/templates/pages/list_server_info.php";
-	exec(HESTIA_CMD . "v-list-sys-db-status", $output, $return_var);
-	if ($return_var == 0) {
-		foreach ($output as $file) {
-			echo $file . "\n";
-		}
-	}
-	end_html();
+	render_page($user, $TAB, "list_server_info");
 	exit();
 }
 

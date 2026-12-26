@@ -29,6 +29,7 @@
 		<div class="form-container">
 			<h1 class="u-mb20"><?= tohtml( _("Edit Package")) ?></h1>
 			<?php show_alert_message($_SESSION); ?>
+			<section class="form-box">
 			<div class="u-mb10">
 				<label for="v_package_new" class="form-label"><?= tohtml( _("Package Name")) ?></label>
 				<input type="text" class="form-control" name="v_package_new" id="v_package_new" value="<?= tohtml(trim($v_package_new, "'")) ?>" required>
@@ -69,6 +70,7 @@
 					<?php endif; ?>><?=_('Enabled')?></option>
 				</select>
 			</div>
+			</section>
 			<details class="collapse" id="web-options">
 				<summary class="collapse-header">
 					<?= tohtml( _("WEB")) ?>
@@ -82,6 +84,7 @@
 								<i class="fas fa-infinity"></i>
 							</button>
 						</div>
+						<p class="form-text"><?= ui_text("The first one is the customer's website, the rest are subdomains.") ?></p>
 					</div>
 					<div class="u-mb10">
 						<label for="v_web_aliases" class="form-label">

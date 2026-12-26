@@ -1,238 +1,117 @@
-<!-- Begin toolbar -->
-<div class="toolbar">
-	<div class="toolbar-inner">
-		<div class="toolbar-buttons">
-			<?php if ($_SESSION["userContext"] === "admin" && $_SESSION["look"] == '') { ?>
-				<a class="button button-secondary" href='/list/stats/'><i class="fas fa-binoculars icon-lightblue"></i><?= tohtml( _("Overall Statistics")) ?></a>
-			<?php } ?>
+<?php
+// Statistics: this month in boxes, earlier months as rows that open
+$can_pick_customer = $_SESSION["userContext"] === "admin" && $_SESSION["look"] === "";
+$picked = $_GET["user"] ?? "";
+$customers = [];
+if ($can_pick_customer) {
+	$hidden = $_SESSION["POLICY_SYSTEM_HIDE_ADMIN"] === "yes" ? [$_SESSION["ROOT_USER"]] : [];
+	$names = array_diff($users, $hidden);
+	$customers = ["" => ui_text("All customers")] + array_combine($names, $names);
+}
+$month_name = fn(string $date): string => _(date("M", strtotime($date))) . " " . date("Y", strtotime($date));
+$latest = array_key_first($data ?? []);
+$earlier = array_slice($data ?? [], 1, null, true);
+$peak = max(1, ...array_map(fn($month) => (float) $month["U_BANDWIDTH"], array_values($data ?? [])));
+
+/** Bandwidth and disk space with their limits. */
+$usage_cells = function (array $month): void {
+	$cells = ["Bandwidth" => ["U_BANDWIDTH", "BANDWIDTH", "line-traffic"], "Disk space" => ["U_DISK", "DISK_QUOTA", "line-disk"]];
+	foreach ($cells as $label => [$used, $limit, $icon]) { ?>
+		<div class="strip-cell">
+			<h2><?= ui_icon($icon) ?><?= ui_text($label) ?></h2>
+			<p class="amount"><strong><?= implode("</strong> ", ui_size($month[$used])) ?></p>
+			<?= part_meter($label, (int) get_percentage($month[$used], $month[$limit]), $month[$limit]) ?>
+			<p class="muted"><?= ui_of_limit($month[$limit]) ?></p>
 		</div>
-		<div class="toolbar-right">
-			<?php if ($_SESSION["userContext"] === "admin" && $_SESSION["look"] == '') { ?>
-				<form x-data x-bind="BulkEdit" action="/list/stats/" method="get">
-					<input type="hidden" name="token" value="<?= tohtml($_SESSION["token"]) ?>">
-					<select class="form-select" name="user">
-						<option value=""><?= tohtml( _("Show Per User")) ?></option>
-						<?php
-							foreach ($users as $key => $value) {
-								if (($_SESSION['POLICY_SYSTEM_HIDE_ADMIN'] === 'yes') && ($value === $_SESSION['ROOT_USER'])) {
-									// Hide admin user from statistics list
-								} else {
-								echo "\t\t\t\t<option value=\"".$value."\"";
-								if ((!empty($v_user)) && ( $value == $_GET['user'])){
-									echo ' selected';
-								}
-									echo ">".$value."</option>\n";
-								}
-							}
-						?>
-					</select>
-					<button type="submit" class="toolbar-input-submit" title="<?= tohtml( _("Apply to selected")) ?>">
-						<i class="fas fa-arrow-right"></i>
-					</button>
-				</form>
-			<?php } ?>
-			<div class="toolbar-search">
-				<form action="/search/" method="get">
-					<input type="hidden" name="token" value="<?= tohtml($_SESSION["token"]) ?>">
-					<input type="search" class="form-control js-search-input" name="q" value="<?= tohtml($_POST['q'] ?? '') ?>" title="<?= tohtml( _("Search")) ?>">
-					<button type="submit" class="toolbar-input-submit" title="<?= tohtml( _("Search")) ?>">
-						<i class="fas fa-magnifying-glass"></i>
-					</button>
-				</form>
-			</div>
-		</div>
+	<?php }
+};
+
+/** @return array<string, array<int, array{string, string, string}>> facts of one month, by box */
+$box_icons = ["Disk space by type" => "chart", "Sites and domains" => "site", "Email and data" => "mail"];
+$month_facts = function (array $month): array {
+	$size = fn(string $key): string => tohtml(ui_size_text($month[$key]));
+	$count = fn(string $key): string => tohtml($month[$key]);
+	$shows_ips = $_SESSION["userContext"] === "admin" || $month["IP_OWNED"] != "0";
+	return [
+		"Disk space by type" => [
+			["Sites", $size("U_DISK_WEB"), "line-site"],
+			["Databases", $size("U_DISK_DB"), "line-database"],
+			["Email", $size("U_DISK_MAIL"), "line-mail"],
+			["Home folder", $size("U_DISK_DIRS"), "line-home"],
+		],
+		"Sites and domains" => [
+			["Sites", $count("U_WEB_DOMAINS"), "line-site"],
+			["Sites with SSL", $count("U_WEB_SSL"), "line-shield"],
+			["Aliases", $count("U_WEB_ALIASES"), "line-alias"],
+			["DNS zones", $count("U_DNS_DOMAINS"), "line-dns"],
+			["DNS records", $count("U_DNS_RECORDS"), "line-records"],
+		],
+		"Email and data" => array_values(array_filter([
+			["Mail domains", $count("U_MAIL_DOMAINS"), "line-mail"],
+			["Mailboxes", $count("U_MAIL_ACCOUNTS"), "line-inbox"],
+			["Databases", $count("U_DATABASES"), "line-database"],
+			["Scheduled tasks", $count("U_CRON_JOBS"), "line-clock"],
+			["Backups", $count("U_BACKUPS"), "line-backup"],
+			$shows_ips ? ["IP addresses", $count("IP_OWNED"), "line-ip"] : null,
+		])),
+	];
+};
+?>
+<?php if ($can_pick_customer) { ?>
+	<!-- Section: Customer picker -->
+	<form class="tools-bar" action="/list/stats/" method="get">
+		<input type="hidden" name="token" value="<?= tohtml($_SESSION["token"]) ?>">
+		<label class="field-sort stats-picker">
+			<?= ui_icon("customers") ?>
+			<span class="sr-only"><?= ui_text("Customer") ?></span>
+			<select name="user"><?= form_options($customers, $picked) ?></select>
+		</label>
+		<button type="submit" class="btn"><?= ui_text("Show") ?></button>
+	</form>
+<?php } ?>
+
+<?php if ($latest === null) { ?>
+	<div class="box empty">
+		<?= ui_icon("chart", "empty-icon") ?>
+		<h2><?= ui_text("No statistics yet") ?></h2>
+		<p><?= ui_text("Usage is counted every night. The first numbers show up tomorrow.") ?></p>
 	</div>
-</div>
-<!-- End toolbar -->
-
-<div class="container">
-
-	<!-- Begin statistics list item loop -->
-	<div class="stats">
-		<?php foreach ($data as $key => $value) {
-		++$i; ?>
-			<div class="stats-item">
-
-				<div class="stats-item-header">
-					<i class="fas fa-chart-bar icon-dim stats-item-header-icon u-mr10"></i>
-					<h2 class="stats-item-header-title">
-						<?php $date = new DateTime($key);
-						echo _($date -> format('M')) .' '.$date -> format('Y') ?>
-					</h2>
-				</div>
-
-				<div class="stats-item-content">
-
-					<div class="stats-item-summary">
-						<h3 class="stats-item-summary-title">
-							<span class="u-text-bold">
-								<i class="fas fa-right-left icon-dim icon-large u-mr5" title="<?= tohtml( _("Bandwidth")) ?>"></i>
-								<?= tohtml( _("Bandwidth")) ?>
-							</span>
-							<span class="u-mr10">
-								<span class="u-text-bold"><?= tohtml(humanize_usage_size($data[$key]["U_BANDWIDTH"])) ?></span>
-								<?= tohtml(humanize_usage_measure($data[$key]["U_BANDWIDTH"])) ?> / <span class="u-text-bold"><?= tohtml(humanize_usage_size($data[$key]["BANDWIDTH"])) ?></span>
-									<?= tohtml(humanize_usage_measure($data[$key]["BANDWIDTH"])) ?>
-							</span>
-						</h3>
-						<ul class="stats-item-summary-list u-mb10">
-							<li class="stats-item-summary-list-item">
-								<span>
-									<?php if ($_SESSION["userContext"] === "admin" || ($_SESSION["userContext"] === "user" && $data[$key]["IP_OWNED"] != "0")) { ?>
-										<?= tohtml( _("IP Addresses")) ?>:
-									<?php } ?>
-								</span>
-								<span>
-									<span class="u-text-bold"><?= tohtml($data[$key]["IP_OWNED"]) ?></span>
-									<?= tohtml( _("IPs")) ?>
-								</span>
-							</li>
-						</ul>
-						<h3 class="stats-item-summary-title">
-							<span class="u-text-bold">
-								<i class="fas fa-hard-drive icon-dim icon-large u-mr5" title="Disk"></i>
-								<?= tohtml( _("Disk")) ?>
-							</span>
-							<span class="u-mr10">
-								<span class="u-text-bold"><?= tohtml(humanize_usage_size($data[$key]["U_DISK"])) ?></span>
-								<?= tohtml(humanize_usage_measure($data[$key]["U_DISK"])) ?> / <span class="u-text-bold"><?= tohtml(humanize_usage_size($data[$key]["DISK_QUOTA"])) ?></span>
-										<?= tohtml(humanize_usage_measure($data[$key]["DISK_QUOTA"])) ?>
-								</span>
-							</span>
-						</h3>
-						<ul class="stats-item-summary-list">
-							<li class="stats-item-summary-list-item">
-								<span>
-									<?= tohtml( _("Web")) ?>:
-								</span>
-								<span>
-									<span class="u-text-bold"><?= tohtml(humanize_usage_size($data[$key]["U_DISK_WEB"])) ?></span>
-									<?= tohtml(humanize_usage_measure($data[$key]["U_DISK_WEB"])) ?>
-								</span>
-							</li>
-							<li class="stats-item-summary-list-item u-mb5">
-								<span>
-									<?= tohtml( _("Databases")) ?>:
-								</span>
-								<span>
-									<span class="u-text-bold"><?= tohtml(humanize_usage_size($data[$key]["U_DISK_DB"])) ?></span>
-									<?= tohtml(humanize_usage_measure($data[$key]["U_DISK_DB"])) ?>
-								</span>
-							</li>
-							<li class="stats-item-summary-list-item">
-								<span>
-									<?= tohtml( _("Mail")) ?>:
-								</span>
-								<span>
-									<span class="u-text-bold"><?= tohtml(humanize_usage_size($data[$key]["U_DISK_MAIL"])) ?></span>
-									<?= tohtml(humanize_usage_measure($data[$key]["U_DISK_MAIL"])) ?>
-								</span>
-							</li>
-							<li class="stats-item-summary-list-item">
-								<span>
-									<?= tohtml( _("User Directory")) ?>:
-								</span>
-								<span>
-									<span class="u-text-bold"><?= tohtml(humanize_usage_size($data[$key]["U_DISK_DIRS"])) ?></span>
-									<?= tohtml(humanize_usage_measure($data[$key]["U_DISK_DIRS"])) ?>
-								</span>
-							</li>
-						</ul>
-					</div>
-
-					<ul class="stats-item-list">
-						<li class="stats-item-list-item">
-							<span class="stats-item-list-item-label">
-								<?= tohtml( _("Web Domains")) ?>:
-							</span>
-							<span class="stats-item-list-item-value">
-								<?= tohtml($data[$key]["U_WEB_DOMAINS"]) ?>
-							</span>
-						</li>
-						<li class="stats-item-list-item">
-							<span class="stats-item-list-item-label">
-								<?= tohtml( _("Mail Domains")) ?>:
-							</span>
-							<span class="stats-item-list-item-value">
-								<?= tohtml($data[$key]["U_MAIL_DOMAINS"]) ?>
-							</span>
-						</li>
-						<li class="stats-item-list-item">
-							<span class="stats-item-list-item-label">
-								<?= tohtml( _("SSL Domains")) ?>:
-							</span>
-							<span class="stats-item-list-item-value">
-								<?= tohtml($data[$key]["U_WEB_SSL"]) ?>
-							</span>
-						</li>
-						<li class="stats-item-list-item">
-							<span class="stats-item-list-item-label">
-								<?= tohtml( _("Mail Accounts")) ?>:
-							</span>
-							<span class="stats-item-list-item-value">
-								<?= tohtml($data[$key]["U_MAIL_ACCOUNTS"]) ?>
-							</span>
-						</li>
-						<li class="stats-item-list-item">
-							<span class="stats-item-list-item-label">
-								<?= tohtml( _("Web Aliases")) ?>:
-							</span>
-							<span class="stats-item-list-item-value">
-								<?= tohtml($data[$key]["U_WEB_ALIASES"]) ?>
-							</span>
-						</li>
-						<li class="stats-item-list-item">
-							<span class="stats-item-list-item-label">
-								<?= tohtml( _("Databases")) ?>:
-							</span>
-							<span class="stats-item-list-item-value">
-								<?= tohtml($data[$key]["U_DATABASES"]) ?>
-							</span>
-						</li>
-						<li class="stats-item-list-item">
-							<span class="stats-item-list-item-label">
-								<?= tohtml( _("DNS Zones")) ?>:
-							</span>
-							<span class="stats-item-list-item-value">
-								<?= tohtml($data[$key]["U_DNS_DOMAINS"]) ?>
-							</span>
-						</li>
-						<li class="stats-item-list-item">
-							<span class="stats-item-list-item-label">
-								<?= tohtml( _("Cron Jobs")) ?>:
-							</span>
-							<span class="stats-item-list-item-value">
-								<?= tohtml($data[$key]["U_CRON_JOBS"]) ?>
-							</span>
-						</li>
-						<li class="stats-item-list-item">
-							<span class="stats-item-list-item-label">
-								<?= tohtml( _("DNS Records")) ?>:
-							</span>
-							<span class="stats-item-list-item-value">
-								<?= tohtml($data[$key]["U_DNS_RECORDS"]) ?>
-							</span>
-						</li>
-						<li class="stats-item-list-item">
-							<span class="stats-item-list-item-label">
-								<?= tohtml( _("Backups")) ?>:
-							</span>
-							<span class="stats-item-list-item-value">
-								<?= tohtml($data[$key]["U_BACKUPS"]) ?>
-							</span>
-						</li>
-					</ul>
-
-				</div>
-
-			</div>
+<?php } else { ?>
+	<!-- Section: Latest month -->
+	<h2 class="section-title"><?= $month_name($latest) ?></h2>
+	<div class="strip strip-pair"><?php $usage_cells($data[$latest]); ?></div>
+	<div class="box-grid">
+		<?php foreach ($month_facts($data[$latest]) as $title => $facts) { ?>
+			<section class="box">
+				<h3><?= ui_icon($box_icons[$title]) ?><?= ui_text($title) ?></h3>
+				<?= part_facts($facts) ?>
+			</section>
 		<?php } ?>
 	</div>
+<?php } ?>
 
-	<div class="units-table-footer">
-		<p>
-			<?php printf(ngettext("%d month", "%d months", $i), $i); ?>
-		</p>
+<?php if ($earlier !== []) { ?>
+	<!-- Section: Earlier months -->
+	<h2 class="section-title"><?= ui_text("Earlier months") ?></h2>
+	<div class="box months">
+		<?php foreach ($earlier as $date => $month) {
+			$share = round((100 * (float) $month["U_BANDWIDTH"]) / $peak); ?>
+			<details class="month">
+				<summary>
+					<strong><?= $month_name($date) ?></strong>
+					<span class="month-bar" aria-hidden="true"><span style="inline-size: <?= $share ?>%"></span></span>
+					<span><small><?= ui_icon("line-traffic") ?><?= ui_text("Bandwidth") ?></small> <?= tohtml(ui_size_text($month["U_BANDWIDTH"])) ?></span>
+					<span><small><?= ui_icon("line-disk") ?><?= ui_text("Disk space") ?></small> <?= tohtml(ui_size_text($month["U_DISK"])) ?></span>
+				</summary>
+				<div class="month-details">
+					<?php foreach ($month_facts($month) as $title => $facts) { ?>
+						<section>
+							<h3><?= ui_icon($box_icons[$title]) ?><?= ui_text($title) ?></h3>
+							<?= part_facts($facts) ?>
+						</section>
+					<?php } ?>
+				</div>
+			</details>
+		<?php } ?>
 	</div>
-
-</div>
+<?php } ?>

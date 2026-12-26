@@ -6,6 +6,7 @@
 		<div class="form-container">
 			<h1 class="u-mb20"><?= tohtml( _("Generate Self-Signed SSL Certificate")) ?></h1>
 			<?php show_alert_message($_SESSION); ?>
+			<section class="form-box">
 			<div
 				x-data="{
 					text: '<?= tohtml(base64_encode($v_crt)) ?>',
@@ -87,6 +88,7 @@
 					id="v_csr"
 				></textarea>
 			</div>
+			</section>
 		</div>
 	</form>
 </div>

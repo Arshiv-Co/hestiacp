@@ -33,7 +33,7 @@
 			<h1 class="u-mb20"><?= tohtml( _("Edit Mail Account")) ?></h1>
 			<?php show_alert_message($_SESSION); ?>
 			<div class="sidebar-right-grid">
-				<div class="sidebar-right-grid-content">
+				<div class="sidebar-right-grid-content form-box">
 					<div class="u-mb10">
 						<label for="v_email" class="form-label"><?= tohtml( _("Account")) ?></label>
 						<input type="text" class="form-control" name="v_email" id="v_email" value="<?= tohtml($_GET["account"] . "@" . $_GET["domain"]) ?>" disabled>

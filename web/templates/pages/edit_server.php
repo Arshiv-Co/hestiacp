@@ -29,7 +29,7 @@
 		<?php
 			$server_x_data = [
 				"timezone" => $v_timezone ?? "",
-				"theme" => $_SESSION["THEME"],
+				"theme" => $_SESSION["THEME"] === "dark" ? "dark" : "default",
 				"language" => $_SESSION["LANGUAGE"],
 				"hasSmtpRelay" => $v_smtp_relay == "true",
 				"remoteBackupEnabled" => !empty($v_backup_remote_adv),
@@ -90,11 +90,8 @@
 							<?= tohtml( _("Theme")) ?>
 						</label>
 						<select x-model="theme" class="form-select" name="v_theme" id="v_theme">
-							<?php foreach ($theme as $key => $value) { ?>
-								<option value="<?= tohtml($value) ?>">
-									<?= tohtml($value) ?>
-								</option>
-							<?php } ?>
+							<option value="default"><?= ui_text("Light") ?></option>
+							<option value="dark"><?= ui_text("Dark") ?></option>
 						</select>
 					</div>
 					<div class="form-check u-mb20">

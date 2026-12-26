@@ -35,6 +35,9 @@
 		<div class="form-container">
 			<h1 class="u-mb20"><?= tohtml( _("Edit Mail Domain")) ?></h1>
 			<?php show_alert_message($_SESSION); ?>
+			<!-- Section: General -->
+			<section class="form-box">
+				<h2><?= ui_text("General") ?></h2>
 			<div class="u-mb20">
 				<label for="v_domain" class="form-label"><?= tohtml( _("Domain")) ?></label>
 				<input type="text" class="form-control" name="v_domain" id="v_domain" value="<?= tohtml(trim($v_domain, "'")) ?>" disabled required>
@@ -66,6 +69,11 @@
 				</label>
 				<input type="text" class="form-control" name="v_rate" id="v_rate" value="<?= tohtml(trim($v_rate, "'")) ?>" <?php if ($_SESSION['userContext'] != "admin"){ echo "disabled"; }?>>
 			</div>
+			</section>
+
+			<!-- Section: Protection -->
+			<section class="form-box">
+				<h2><?= ui_text("Protection") ?></h2>
 			<?php if (!empty($_SESSION["ANTISPAM_SYSTEM"])) { ?>
 				<div class="form-check u-mb10">
 					<input class="form-check-input" type="checkbox" name="v_antispam" id="v_antispam" <?php if ($v_antispam == 'yes') echo 'checked'; ?>>
@@ -100,6 +108,11 @@
 				</label>
 				<input type="text" class="form-control" name="v_dkim_selector" id="v_dkim_selector" value="<?= tohtml(empty($v_dkim_selector) ? "mail" : trim($v_dkim_selector, "'")) ?>">
 			</div>
+			</section>
+
+			<!-- Section: SSL -->
+			<section class="form-box">
+				<h2><?= ui_text("SSL") ?></h2>
 			<div class="form-check u-mb10">
 				<input x-model="sslEnabled" class="form-check-input" type="checkbox" name="v_ssl" id="v_ssl">
 				<label for="v_ssl">
@@ -189,6 +202,11 @@
 					</ul>
 				<?php } ?>
 			</div>
+			</section>
+
+			<!-- Section: Sending -->
+			<section class="form-box">
+				<h2><?= ui_text("Sending") ?></h2>
 			<div class="form-check u-mb10">
 				<input x-model="hasSmtpRelay" class="form-check-input" type="checkbox" name="v_smtp_relay" id="v_smtp_relay">
 				<label for="v_smtp_relay">
@@ -215,6 +233,7 @@
 					</div>
 				</div>
 			</div>
+			</section>
 		</div>
 
 	</form>

@@ -1,3 +1,7 @@
+<?php
+// Usage charts of the server
+$chart_icons = ["la" => "cpu", "mem" => "memory", "net" => "traffic", "web" => "site", "mail" => "mail", "db" => "database", "ftp" => "files", "ssh" => "terminal"];
+?>
 <!-- Begin toolbar -->
 <div class="toolbar">
 	<div class="toolbar-inner">
@@ -22,17 +26,17 @@
 <!-- End toolbar -->
 
 <div class="container">
-	<div class="form-container form-container-wide">
+	<div class="box-grid charts">
 		<!-- Begin graph list item loop -->
 		<?php foreach ($data as $key => $value) { ?>
-			<div class="u-mb40">
-				<h2 class="u-mb20"><?= tohtml($data[$key]["TITLE"]) ?></h2>
+			<section class="box">
+				<h2><?= ui_icon($chart_icons[$value["TYPE"]] ?? "chart") ?><?= tohtml($value["TITLE"]) ?></h2>
 				<canvas
 					class="u-max-height300 js-rrd-chart"
 					data-service="<?= tohtml($data[$key]["TYPE"] !== "net" ? $data[$key]["RRD"] : "net_" . $data[$key]["RRD"]) ?>"
 					data-period="<?= tohtml($period) ?>"
 				></canvas>
-			</div>
+			</section>
 		<?php } ?>
 	</div>
 </div>

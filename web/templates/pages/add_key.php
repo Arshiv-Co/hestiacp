@@ -30,10 +30,12 @@
 		<div class="form-container">
 			<h1 class="u-mb20"><?= tohtml( _("Add SSH Key")) ?></h1>
 			<?php show_alert_message($_SESSION); ?>
+			<section class="form-box">
 			<div>
 				<label for="v_key" class="form-label"><?= tohtml( _("SSH Key")) ?></label>
 				<textarea class="form-control u-min-height300" name="v_key" id="v_key" required><?= tohtml(trim($v_key, "'")) ?></textarea>
 			</div>
+			</section>
 		</div>
 
 	</form>

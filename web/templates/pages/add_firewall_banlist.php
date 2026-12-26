@@ -24,6 +24,7 @@
 		<div class="form-container">
 			<h1 class="u-mb20"><?= tohtml( _("Add IP Address to Banlist")) ?></h1>
 			<?php show_alert_message($_SESSION); ?>
+			<section class="form-box">
 			<div class="u-mb20">
 				<label for="v_ip" class="form-label">
 					<?= tohtml( _("IP Address")) ?> <span class="optional">(<?= tohtml( _("Support CIDR format")) ?>)</span>
@@ -42,6 +43,7 @@
 					<option value="HESTIA" <?php if ((!empty($v_chain)) && ( $v_chain == "'HESTIA'" )) echo 'selected'?>><?= tohtml( _("HESTIA")) ?></option>
 				</select>
 			</div>
+			</section>
 		</div>
 
 	</form>

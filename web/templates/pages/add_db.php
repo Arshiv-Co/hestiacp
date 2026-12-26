@@ -31,6 +31,7 @@
                 <div class="form-container">
                         <h1 class="u-mb20"><?= tohtml( _("Add Database")) ?></h1>
                         <?php show_alert_message($_SESSION); ?>
+                        <section class="form-box">
                                         <p class="hint u-mb20">
                                                 <?php
                                                         $prefix_hint = _("Prefix %s will be automatically added to database name and database user");
@@ -84,12 +85,13 @@
                                         </label>
                                         <input type="email" class="form-control" name="v_db_email" id="v_db_email" value="<?= tohtml(trim($v_db_email, "'")) ?>">
                                 </div>
+                        </section>
                                 <div class="u-mb20">
                                         <button x-on:click="showAdvanced = !showAdvanced" type="button" class="button button-secondary">
                                                 <?= tohtml( _("Advanced Options")) ?>
                                         </button>
                                 </div>
-                                <div x-cloak x-show="showAdvanced">
+                                <div x-cloak x-show="showAdvanced" class="form-box">
                                         <div class="u-mb10">
                                                 <label for="v_host" class="form-label"><?= tohtml( _("Host")) ?></label>
                                                 <select class="form-select" name="v_host" id="v_host">
