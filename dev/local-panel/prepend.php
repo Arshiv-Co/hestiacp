@@ -38,6 +38,15 @@ function passthru(string $command, &$result_code = null): ?false {
 	echo implode("\n", $lines);
 	return null;
 }
+
+/** Nothing leaves this machine: emails end up in a file, and addresses starting with "fail" are refused. */
+function mail(string $to, string $subject, string $message): bool {
+	if (str_contains($to, "<fail") || str_starts_with($to, "fail")) {
+		return false;
+	}
+	$text = "To: $to\nSubject: $subject\n\n$message\n\n";
+	return file_put_contents(__DIR__ . "/.tmp/mail.log", $text, FILE_APPEND) !== false;
+}
 // #endregion
 
 // #region Gettext
@@ -69,17 +78,9 @@ if (!function_exists("gettext")) {
 }
 // #endregion
 
-// WHY: the posix extension does not exist on Windows. Quick Install reads the home directory from it
-// and expects the domain folders to exist there.
+// WHY: the posix extension does not exist on Windows. Quick Install reads the home directory from it.
 if (!function_exists("posix_getpwnam")) {
 	function posix_getpwnam(string $username): array|false {
-		$home = __DIR__ . "/.tmp/home/" . basename($username);
-		foreach (["", "app.", "old."] as $prefix) {
-			$folder = "$home/web/$prefix" . basename($username) . ".test/public_html";
-			if (!is_dir($folder)) {
-				mkdir($folder, 0777, true);
-			}
-		}
-		return ["name" => $username, "dir" => $home];
+		return ["name" => $username, "dir" => LocalPanel\home_directory($username)];
 	}
 }

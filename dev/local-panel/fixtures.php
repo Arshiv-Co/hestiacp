@@ -85,8 +85,8 @@ $user = fn(string $name, string $packageName, array $values): array => $values +
 	"U_DISK_MAIL" => "1860",
 	"U_DISK_DB" => "620",
 	"U_BANDWIDTH" => "24310",
-	"U_WEB_DOMAINS" => "3",
-	"U_WEB_SSL" => "2",
+	"U_WEB_DOMAINS" => "6",
+	"U_WEB_SSL" => "4",
 	"U_WEB_ALIASES" => "3",
 	"U_DNS_DOMAINS" => "2",
 	"U_DNS_RECORDS" => "16",
@@ -116,7 +116,13 @@ $users = [
 		"NOTIFICATIONS" => "yes",
 		"IP_OWNED" => "1",
 	]),
-	"studio" => $user("Studio Demo", "business", ["U_DISK" => "31200", "U_BANDWIDTH" => "68400"]),
+	"studio" => $user("Studio Demo", "business", [
+		"U_DISK" => "31200",
+		"U_DISK_WEB" => "22400",
+		"U_DISK_MAIL" => "6900",
+		"U_DISK_DB" => "1900",
+		"U_BANDWIDTH" => "68400",
+	]),
 	"shop" => $user("Shop Demo", "business", ["U_DISK" => "12800", "NOTIFICATIONS" => "yes"]),
 	"blog" => $user("Blog Demo", "starter", ["U_DISK" => "4870", "U_BANDWIDTH" => "1200"]),
 	"archive" => $user("Suspended Demo", "starter", ["SUSPENDED" => "yes", "U_DISK" => "940"]),
@@ -218,7 +224,9 @@ $stats = function (string $name) use ($users): array {
 	for ($i = 5; $i >= 0; $i--) {
 		$date = date("Y-m-d", strtotime("first day of -$i months"));
 		$months[$date] = ["TIME" => "00:20:01"] + $users[$name];
-		$months[$date]["U_BANDWIDTH"] = (string) (12000 + (6 - $i) * 3100);
+		$months[$date]["U_BANDWIDTH"] = (string) round(
+			$users[$name]["U_BANDWIDTH"] * [1, 0.86, 0.91, 0.64, 0.7, 0.52][$i],
+		);
 	}
 	return $months;
 };
@@ -438,6 +446,8 @@ $config = [
 // #endregion
 
 return [
+	// Builders for accounts and domains created while using the demo
+	"make" => ["user" => $user, "web" => $web, "dns" => $dns, "mail" => $mail],
 	"users" => $users,
 	"packages" => $packages,
 	"ssl" => $ssl,
@@ -447,7 +457,29 @@ return [
 		"v-list-web-domains" => $perUser(
 			fn($name) => [
 				"$name.test" => $web("$name.test", []),
-				"app.$name.test" => $web("app.$name.test", ["U_DISK" => "3100", "STATS" => ""]),
+				"app.$name.test" => $web("app.$name.test", [
+					"U_DISK" => "3100",
+					"STATS" => "",
+					...$stamp(12),
+				]),
+				"blog.$name.test" => $web("blog.$name.test", [
+					"U_DISK" => "640",
+					"U_BANDWIDTH" => "2100",
+					"ALIAS" => "news.$name.test",
+					...$stamp(90),
+				]),
+				"shop.$name.test" => $web("shop.$name.test", [
+					"U_DISK" => "9200",
+					"U_BANDWIDTH" => "18400",
+					...$stamp(210),
+				]),
+				"landing.$name.test" => $web("landing.$name.test", [
+					"U_DISK" => "85",
+					"U_BANDWIDTH" => "320",
+					"SSL" => "no",
+					"LETSENCRYPT" => "no",
+					...$stamp(2),
+				]),
 				"old.$name.test" => $web("old.$name.test", [
 					"SSL" => "no",
 					"LETSENCRYPT" => "no",

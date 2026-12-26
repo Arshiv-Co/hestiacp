@@ -46,24 +46,26 @@ build();
 // #endregion
 
 // #region PHP server
-// WHY: PHP 8 lets a script redefine disabled functions, so prepend.php can replace the shell
-// calls with demo data and no file under web/ has to change.
+// WHY: PHP 8 lets a script redefine disabled functions, so prepend.php (loaded by router.php) can
+// replace the shell calls with demo data and no file under web/ has to change.
 const settings = {
-	auto_prepend_file: path.join(here, 'prepend.php'),
-	disable_functions: 'exec,shell_exec,passthru',
+	disable_functions: 'exec,shell_exec,passthru,mail',
 	'session.save_path': path.join(tmp, 'sessions'),
 	display_errors: '0',
 	log_errors: '1',
 	error_log: path.join(tmp, 'php-errors.log'),
 	output_buffering: '4096',
+	upload_max_filesize: '64M',
+	post_max_size: '64M',
 };
 const args = Object.entries(settings).flatMap(([key, value]) => ['-d', `${key}=${value}`]);
 
 // Loopback only: this server accepts any password for the demo accounts
-const server = spawn(php, [...args, '-S', `127.0.0.1:${port}`, '-t', path.join(root, 'web')], {
-	cwd: root,
-	stdio: ['ignore', 'inherit', 'ignore'],
-});
+const server = spawn(
+	php,
+	[...args, '-S', `127.0.0.1:${port}`, '-t', path.join(root, 'web'), path.join(here, 'router.php')],
+	{ cwd: root, stdio: ['ignore', 'inherit', 'ignore'] },
+);
 server.on('error', (error) => {
 	console.error(`Could not start PHP (${php}):`, error.message);
 	process.exit(1);
