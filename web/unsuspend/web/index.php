@@ -14,6 +14,12 @@ if ($read_only === true) {
 }
 
 if (!empty($_GET["domain"])) {
+	$site_error = main_site_error($user_plain, (string) $_GET["domain"], "unsuspend");
+	if ($site_error !== null) {
+		$_SESSION["error_msg"] = $site_error;
+		header("Location: /list/web/");
+		exit();
+	}
 	$v_domain = quoteshellarg($_GET["domain"]);
 	exec(HESTIA_CMD . "v-unsuspend-web-domain " . $user . " " . $v_domain, $output, $return_var);
 	check_return_code($return_var, $output);

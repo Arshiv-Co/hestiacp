@@ -60,7 +60,9 @@ if (isset($_SESSION["user"])) {
 						die();
 					}
 				}
-				header("Location: /login/");
+				// Lists and the "created" page link straight to the files, email or apps of an account
+				$open_path = panel_open_path($_GET["open"] ?? "", $_GET["domain"] ?? "");
+				header("Location: " . ($open_path ?? "/login/"));
 			} else {
 				# User doesn't exists
 				header("Location: /");
@@ -90,7 +92,7 @@ if (isset($_SESSION["user"])) {
 
 		// Determine package features and land user at the first available page
 		if ($data[$user_plain]["WEB_DOMAINS"] !== "0") {
-			header("Location: /list/web/");
+			header("Location: /list/dashboard/");
 		} elseif ($data[$user_plain]["DNS_DOMAINS"] !== "0") {
 			header("Location: /list/dns/");
 		} elseif ($data[$user_plain]["MAIL_DOMAINS"] !== "0") {
@@ -383,7 +385,7 @@ function authenticate_user($user, $password, $twofa = "") {
 						header("Location: /list/user/");
 					} else {
 						if ($data[$user]["WEB_DOMAINS"] != "0") {
-							header("Location: /list/web/");
+							header("Location: /list/dashboard/");
 						} elseif ($data[$user]["DNS_DOMAINS"] != "0") {
 							header("Location: /list/dns/");
 						} elseif ($data[$user]["MAIL_DOMAINS"] != "0") {

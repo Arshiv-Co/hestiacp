@@ -1,5 +1,6 @@
 <?php
-use function Hestiacp\quoteshellarg\quoteshellarg;
+// New site: website, DNS, email and SSL from one form.
+// Customers have one site, made by an administrator; everything after it is a domain or subdomain
 
 ob_start();
 $TAB = "WEB";
@@ -7,177 +8,65 @@ $TAB = "WEB";
 // Main include
 include $_SERVER["DOCUMENT_ROOT"] . "/inc/main.php";
 
+if (has_single_site(get_user_data($user_plain)[$user_plain])) {
+	$has_site = main_site(panel_read("v-list-web-domains", $user_plain)) !== null;
+	if ($has_site || !can_manage_main_site()) {
+		header("Location: " . ($has_site ? "/add/domain/" : "/list/web/"));
+		exit();
+	}
+}
+
+$ips = panel_read("v-list-user-ips", $user_plain);
+$form = [
+	// Links from the customers list and the result page may bring the domain along
+	"v_domain" => site_domain((string) ($_GET["domain"] ?? "")),
+	"v_ip" => (string) array_key_first($ips),
+	"v_dns" => true,
+	"v_mail" => true,
+	"v_ssl" => true,
+];
+$errors = [];
+
 // Check POST request
 if (!empty($_POST["ok"]) && $read_only !== true) {
 	// Check token
 	verify_csrf($_POST);
 
-	// Check for empty fields
-	if (empty($_POST["v_domain"])) {
-		$errors[] = _("Domain");
-	}
-	if (empty($_POST["v_ip"])) {
-		$errors[] = _("IP Address");
-	}
+	$form = [
+		"v_domain" => site_domain((string) ($_POST["v_domain"] ?? "")),
+		"v_ip" => (string) ($_POST["v_ip"] ?? $form["v_ip"]),
+		"v_dns" => !empty($_POST["v_dns"]),
+		"v_mail" => !empty($_POST["v_mail"]),
+		"v_ssl" => !empty($_POST["v_ssl"]),
+	];
 
-	if (!empty($errors[0])) {
-		foreach ($errors as $i => $error) {
-			if ($i == 0) {
-				$error_msg = $error;
-			} else {
-				$error_msg = $error_msg . ", " . $error;
-			}
+	if (!is_site_domain($form["v_domain"])) {
+		$errors["v_domain"] = _("Enter a domain such as example.com");
+	} else {
+		$site = create_site(
+			$user_plain,
+			$form["v_domain"],
+			["dns" => $form["v_dns"], "mail" => $form["v_mail"], "ssl" => $form["v_ssl"]],
+			$form["v_ip"],
+		);
+		if ($site["steps"][0]["state"] === "failed") {
+			// Nothing was created, so the form stays open with the reason
+			$errors["v_domain"] = $site["steps"][0]["note"];
+		} else {
+			$_SESSION["created"] = [
+				"type" => "site",
+				"user" => $user_plain,
+				"password" => "",
+				"domain" => $form["v_domain"],
+				"site" => $form["v_domain"],
+				"ip" => $site["ip"],
+				"steps" => $site["steps"],
+			];
+			header("Location: /add/done/");
+			exit();
 		}
-		$_SESSION["error_msg"] = sprintf(_('Field "%s" can not be blank.'), $error_msg);
-	}
-
-	// Set domain to lowercase and remove www prefix
-	$v_domain = preg_replace("/^www\./i", "", $_POST["v_domain"]);
-	$v_domain = strtolower($v_domain);
-
-	// Define domain ip address
-	$v_ip = quoteshellarg($_POST["v_ip"]);
-
-	// Using public IP instead of internal IP when creating DNS
-	// Gets public IP from 'v-list-user-ips' command (that reads /hestia/data/ips/ip), precisely from 'NAT' field
-	$v_public_ip = $v_ip;
-	$v_clean_ip = $_POST["v_ip"]; // clean_ip = IP without quotas
-	exec(HESTIA_CMD . "v-list-user-ips " . $user . " json", $output, $return_var);
-	$ips = json_decode(implode("", $output), true);
-	unset($output);
-	if (
-		isset($ips[$v_clean_ip]) &&
-		isset($ips[$v_clean_ip]["NAT"]) &&
-		trim($ips[$v_clean_ip]["NAT"]) != ""
-	) {
-		$v_public_ip = trim($ips[$v_clean_ip]["NAT"]);
-		$v_public_ip = quoteshellarg($v_public_ip);
-	}
-
-	// Define domain aliases
-	$v_aliases = "";
-
-	// Define proxy extensions
-	$_POST["v_proxy_ext"] = "";
-
-	exec(HESTIA_CMD . "v-list-user " . $user . " json", $output, $return_var);
-	$user_config = json_decode(implode("", $output), true);
-	unset($output);
-
-	$v_template = $user_config[$user_plain]["WEB_TEMPLATE"];
-	$v_backend_template = $user_config[$user_plain]["BACKEND_TEMPLATE"];
-	$v_proxy_template = $user_config[$user_plain]["PROXY_TEMPLATE"];
-
-	// Add web domain
-	if (empty($_SESSION["error_msg"])) {
-		exec(
-			HESTIA_CMD . "v-add-web-domain " . $user . " " . quoteshellarg($v_domain) . " " . $v_ip,
-			$output,
-			$return_var,
-		);
-		check_return_code($return_var, $output);
-		unset($output);
-		$domain_added = empty($_SESSION["error_msg"]);
-	}
-
-	if (empty($_POST["v_dns"])) {
-		$_POST["v_dns"] = "no";
-	}
-	if (empty($_POST["v_mail"])) {
-		$_POST["v_mail"] = "no";
-	}
-	// Add DNS domain
-	if ($_POST["v_dns"] == "on" && empty($_SESSION["error_msg"])) {
-		exec(
-			HESTIA_CMD .
-				"v-add-dns-domain " .
-				$user .
-				" " .
-				quoteshellarg($v_domain) .
-				" " .
-				$v_public_ip .
-				" '' '' '' '' '' '' '' '' 'no'",
-			$output,
-			$return_var,
-		);
-		check_return_code($return_var, $output);
-		unset($output);
-	}
-
-	// Add mail domain
-	if ($_POST["v_mail"] == "on" && empty($_SESSION["error_msg"])) {
-		exec(
-			HESTIA_CMD . "v-add-mail-domain " . $user . " " . quoteshellarg($v_domain),
-			$output,
-			$return_var,
-		);
-		check_return_code($return_var, $output);
-		unset($output);
-	}
-
-	// Flush field values on success
-	if (empty($_SESSION["error_msg"])) {
-		$_SESSION["ok_msg"] = htmlify_trans(
-			sprintf(_("Domain {%s} has been created successfully."), htmlentities($v_domain)),
-			"</a>",
-			'<a href="/edit/web/?domain=' . htmlentities($v_domain) . '">',
-		);
-		unset($v_domain);
-		unset($v_aliases);
 	}
 }
-// Define user variables
-$v_aliases = "";
-
-// List user package
-exec(HESTIA_CMD . "v-list-user " . $user . " json", $output, $return_var);
-$user_config = json_decode(implode("", $output), true);
-unset($output);
-// List web templates and set default values
-exec(HESTIA_CMD . "v-list-web-templates json", $output, $return_var);
-$templates = json_decode(implode("", $output), true);
-unset($output);
-$v_template = !empty($_POST["v_template"])
-	? $_POST["v_template"]
-	: $user_config[$user_plain]["WEB_TEMPLATE"];
-// List backend templates
-if (!empty($_SESSION["WEB_BACKEND"])) {
-	exec(HESTIA_CMD . "v-list-web-templates-backend json", $output, $return_var);
-	$backend_templates = json_decode(implode("", $output), true);
-	unset($output);
-	$v_backend_template = !empty($_POST["v_backend_template"])
-		? $_POST["v_backend_template"]
-		: $user_config[$user_plain]["BACKEND_TEMPLATE"];
-}
-
-// List proxy templates
-if (!empty($_SESSION["PROXY_SYSTEM"])) {
-	exec(HESTIA_CMD . "v-list-web-templates-proxy json", $output, $return_var);
-	$proxy_templates = json_decode(implode("", $output), true);
-	unset($output);
-	$v_proxy_template = !empty($_POST["v_proxy_template"])
-		? $_POST["v_proxy_template"]
-		: $user_config[$user_plain]["PROXY_TEMPLATE"];
-}
-
-// List IP addresses
-exec(HESTIA_CMD . "v-list-user-ips " . $user . " json", $output, $return_var);
-$ips = json_decode(implode("", $output), true);
-unset($output);
-
-// Get all user domains
-exec(HESTIA_CMD . "v-list-web-domains " . $user . " json", $output, $return_var);
-$user_domains = json_decode(implode("", $output), true);
-$user_domains = array_keys($user_domains);
-unset($output);
-
-$accept = $_GET["accept"] ?? "";
-
-$v_domain = $_POST["domain"] ?? "";
 
 // Render page
-render_page($user, $TAB, "add_web");
-
-// Flush session messages
-unset($_SESSION["error_msg"]);
-unset($_SESSION["ok_msg"]);
+render_page($user, $TAB, "new_site");

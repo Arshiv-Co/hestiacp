@@ -30,7 +30,7 @@ if ($_SESSION["userSortOrder"] == "name") {
 }
 
 // Render page
-render_page($user, $TAB, "list_user");
+render_page($user, $TAB, "customers");
 
 // Back uri
 $_SESSION["back"] = $_SERVER["REQUEST_URI"];

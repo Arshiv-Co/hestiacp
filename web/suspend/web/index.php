@@ -13,6 +13,12 @@ if ($read_only === true) {
 }
 
 if (!empty($_GET["domain"])) {
+	$site_error = main_site_error($user_plain, (string) $_GET["domain"], "suspend");
+	if ($site_error !== null) {
+		$_SESSION["error_msg"] = $site_error;
+		header("Location: /list/web/");
+		exit();
+	}
 	$v_username = quoteshellarg($user);
 	$v_domain = quoteshellarg($_GET["domain"]);
 	exec(HESTIA_CMD . "v-suspend-web-domain " . $user . " " . $v_domain, $output, $return_var);

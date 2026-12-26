@@ -67,6 +67,13 @@ if ($_SESSION["userContext"] === "admin") {
 }
 
 foreach ($domain as $value) {
+	$site_error = in_array($action, ["delete", "suspend", "unsuspend"], true)
+		? main_site_error($user_plain, (string) $value, $action)
+		: null;
+	if ($site_error !== null) {
+		$_SESSION["error_msg"] = $site_error;
+		continue;
+	}
 	$value = quoteshellarg($value);
 	exec(HESTIA_CMD . $cmd . " " . $user . " " . $value . " no", $output, $return_var);
 	$restart = "yes";
