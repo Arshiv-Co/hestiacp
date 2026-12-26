@@ -1,0 +1,405 @@
+/* Boxes and their contents: usage strip, meters, tools, facts and alerts */
+
+/* #region Boxes */
+/* White boxes on the tinted sheet; nothing inside a box gets a second border */
+.box,
+.form-box,
+.strip,
+.table-wrap,
+.server-summary {
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--surface);
+}
+
+.box {
+	padding: 20px 24px;
+
+	& > :is(h2, h3) {
+		margin-block-end: 6px;
+		font-size: 15px;
+	}
+}
+
+/* The last row stretches, so no empty hole is left */
+.box-grid,
+.tool-groups {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+
+	& > * {
+		flex: 1 1 var(--box-min, 280px);
+		min-inline-size: 0;
+	}
+}
+
+.section-title {
+	margin-block: 32px 12px;
+	font-size: 17px !important;
+
+	&:first-child,
+	.tools-bar + & {
+		margin-block-start: 8px;
+	}
+}
+/* #endregion */
+
+.amount strong {
+	font-size: 24px;
+	font-weight: 650;
+	line-height: 1.3;
+	font-variant-numeric: tabular-nums;
+}
+
+.meter {
+	display: block;
+	block-size: 6px;
+	margin-block: 8px 6px;
+	border-radius: 3px;
+	background: color-mix(in srgb, var(--text) 10%, transparent);
+	overflow: hidden;
+
+	& span {
+		display: block;
+		block-size: 100%;
+		border-radius: inherit;
+		background: var(--accent);
+	}
+
+	&.is-high span {
+		background: var(--warn);
+	}
+
+	&.is-full span {
+		background: var(--danger);
+	}
+}
+
+/* #region Icons before titles and labels */
+/* Titles get the bold shape in the accent colour, labels a quiet outline */
+:is(.box > :is(h2, h3), .month-details h3, .strip-cell h2, .facts dt) {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+:is(.box, .month-details section) > :is(h2, h3) .icon {
+	color: var(--accent);
+}
+
+:is(.strip-cell h2, .facts dt) .icon {
+	inline-size: 18px;
+	block-size: 18px;
+}
+
+.month small .icon {
+	inline-size: 16px;
+	block-size: 16px;
+	margin-inline-end: 6px;
+	vertical-align: -3px;
+}
+/* #endregion */
+
+/* #region Tools */
+.tool {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	border-radius: var(--radius-s);
+	transition: background-color 0.15s;
+
+	& .icon {
+		inline-size: 24px;
+		block-size: 24px;
+		color: var(--accent);
+	}
+}
+
+.tool-list .tool {
+	min-block-size: 44px;
+	margin-inline: -10px;
+	padding-inline: 10px;
+
+	&:hover {
+		background: color-mix(in srgb, var(--accent) 8%, transparent);
+	}
+}
+/* #endregion */
+
+/* #region Facts and alerts */
+.facts {
+	margin: 0;
+
+	& > div {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		padding-block: 9px;
+
+		& + div {
+			border-block-start: 1px solid var(--line);
+		}
+	}
+
+	& dt {
+		color: var(--muted);
+	}
+
+	& dd {
+		margin: 0;
+		font-weight: 550;
+		text-align: end;
+		overflow-wrap: anywhere;
+	}
+}
+
+.alerts li {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 2px 10px;
+	padding-block: 10px;
+
+	& + li {
+		border-block-start: 1px solid var(--line);
+	}
+
+	& .icon {
+		color: var(--warn);
+	}
+
+	& a {
+		grid-column: 2;
+		justify-self: start;
+		color: var(--accent);
+		font-weight: 600;
+
+		&:hover {
+			text-decoration: underline;
+			text-underline-offset: 4px;
+		}
+	}
+}
+
+.all-good {
+	display: flex;
+	gap: 10px;
+	padding-block: 10px;
+
+	& .icon {
+		color: var(--ok);
+	}
+}
+/* #endregion */
+
+.split-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 320px;
+	gap: 16px;
+	align-items: start;
+}
+
+.stack {
+	display: grid;
+	gap: 16px;
+}
+
+@media (width < 1200px) {
+	.split-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* #region Usage strip */
+.strip {
+	display: grid;
+	grid-template-columns: 1.4fr 1.4fr 1fr 1fr 1fr;
+	margin-block-end: 16px;
+	overflow: hidden;
+}
+
+.strip-pair {
+	grid-template-columns: 1fr 1fr;
+}
+
+.strip-cell {
+	padding: 18px 24px;
+
+	& + .strip-cell {
+		border-inline-start: 1px solid var(--line);
+	}
+
+	& h2 {
+		margin-block-end: 2px;
+		color: var(--muted);
+		font-size: 13.5px;
+		font-weight: 500;
+	}
+}
+
+.strip-count {
+	transition: background-color 0.15s;
+
+	&:hover {
+		background: var(--sunken);
+	}
+}
+
+.tool-groups {
+	--box-min: 230px;
+}
+/* #endregion */
+
+/* #region Statistics: earlier months */
+.tools-bar .stats-picker {
+	flex: 0 1 auto;
+	margin-inline-start: 0;
+}
+
+.months {
+	padding: 4px 24px;
+}
+
+.month {
+	& + .month {
+		border-block-start: 1px solid var(--line);
+	}
+
+	& summary {
+		display: grid;
+		grid-template-columns: 110px minmax(80px, 1fr) 200px 200px 12px;
+		align-items: center;
+		gap: 24px;
+		min-block-size: 56px;
+		font-variant-numeric: tabular-nums;
+		cursor: pointer;
+
+		&::after {
+			content: "";
+			inline-size: 8px;
+			block-size: 8px;
+			border: solid var(--muted);
+			border-width: 0 2px 2px 0;
+			transform: rotate(45deg) translate(-2px, -2px);
+			transition: transform 0.2s;
+		}
+
+		& strong {
+			font-weight: 600;
+		}
+
+		& small {
+			margin-inline-end: 6px;
+			color: var(--muted);
+			font-size: 13px;
+		}
+	}
+
+	&[open] summary::after {
+		transform: rotate(-135deg) translate(-2px, -2px);
+	}
+}
+
+.month-bar {
+	block-size: 8px;
+	border-radius: 4px;
+	background: color-mix(in srgb, var(--text) 7%, transparent);
+
+	& span {
+		display: block;
+		block-size: 100%;
+		border-radius: inherit;
+		background: var(--accent);
+	}
+}
+
+.month-details {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+	gap: 16px 48px;
+	padding-block: 8px 24px;
+
+	& h3 {
+		font-size: 14px;
+	}
+}
+/* #endregion */
+
+/* Charts stay the same size as each other */
+.charts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+
+	& .box > h2 {
+		margin-block-end: 16px;
+	}
+}
+
+@media (width < 1200px) {
+	.strip:not(.strip-pair) {
+		grid-template-columns: repeat(6, 1fr);
+
+		& .strip-cell {
+			grid-column: span 3;
+
+			&:nth-child(3) {
+				border-inline-start: 0;
+			}
+		}
+
+		& .strip-count {
+			grid-column: span 2;
+			border-block-start: 1px solid var(--line);
+		}
+	}
+}
+
+@media (width < 768px) {
+	.box {
+		padding: 16px;
+	}
+
+	/* Five narrow cells: the words need the room more than the icons */
+	.strip:not(.strip-pair) .strip-cell h2 .icon {
+		display: none;
+	}
+
+	.strip-cell {
+		padding: 14px 16px;
+	}
+
+	.tools-bar .stats-picker {
+		flex: 1;
+	}
+
+	.months {
+		padding: 4px 16px;
+	}
+
+	/* Month and arrow on top, both numbers under them */
+	.month summary {
+		grid-template-columns: 1fr 1fr;
+		gap: 2px 16px;
+		position: relative;
+		padding-block: 12px;
+
+		& strong {
+			grid-column: 1 / -1;
+		}
+
+		& .month-bar {
+			display: none;
+		}
+
+		& small {
+			display: block;
+		}
+
+		&::after {
+			position: absolute;
+			inset-block-start: 20px;
+			inset-inline-end: 4px;
+		}
+	}
+}

@@ -1,0 +1,15 @@
+/* The panel's only stylesheet: shared base first, then one file per part */
+@import url("node:@xterm/xterm/css/xterm.css");
+@import url("node:normalize.css/normalize.css");
+@import url("../media_queries");
+@import url("../base");
+@import url("../utilities");
+@import url("./tokens");
+@import url("./icons");
+@import url("./shell");
+@import url("./parts");
+@import url("./list");
+@import url("./legacy");
+@import url("./select");
+@import url("./create");
+@import url("./auth");

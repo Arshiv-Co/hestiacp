@@ -133,6 +133,9 @@ async function buildCSS() {
 			await processCSS(inputPath, outputPath);
 		});
 
+	// The new panel shell is not a selectable theme, so it lives outside css/themes
+	cssBuildPromises.push(processCSS('./web/css/src/panel/panel.css', './web/css/panel.min.css'));
+
 	await Promise.all(cssBuildPromises);
 }
 

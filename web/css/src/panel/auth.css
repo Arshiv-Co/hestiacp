@@ -1,0 +1,58 @@
+/* Sign-in and password reset pages, which have no menu */
+.page-login,
+.page-reset {
+	& .app {
+		display: grid;
+		place-items: center;
+		min-height: 100dvh;
+		padding: 24px 16px;
+	}
+}
+
+.login {
+	inline-size: min(400px, 100%);
+	padding: 32px;
+	border: 1px solid var(--line);
+	border-radius: 16px;
+	background: var(--surface);
+
+	& > a {
+		margin-block-end: 20px !important;
+	}
+
+	& img {
+		inline-size: 36px;
+		block-size: auto;
+	}
+
+	& .button {
+		min-block-size: 44px;
+		padding-inline: 20px;
+	}
+
+	& form > .button {
+		inline-size: 100%;
+	}
+
+	& .form-control {
+		min-block-size: 44px;
+	}
+
+	& .error {
+		margin-block-end: 16px;
+		padding: 10px 12px;
+		border-radius: var(--radius-s);
+		background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+		color: var(--danger);
+	}
+}
+
+.login-title {
+	margin-block-end: 20px;
+	font-size: 22px;
+}
+
+.ui .login-form-link {
+	color: var(--accent);
+	font-weight: 550;
+}

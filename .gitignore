@@ -29,6 +29,8 @@ nbproject/project.xml
 
 # Distribution CSS
 web/css/themes/
+web/css/panel.min.css
+web/css/panel.min.css.map
 
 # Distribution JS
 web/js/dist/

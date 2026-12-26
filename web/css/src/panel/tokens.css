@@ -1,0 +1,97 @@
+/* Colours, sizes and fonts; change the look here first */
+@font-face {
+	font-family: "Hanken Grotesk";
+	src: url("/webfonts/hanken-grotesk-v6-latin-variable.woff2") format("woff2");
+	font-weight: 100 900;
+	font-display: swap;
+}
+
+:root {
+	--canvas: #eceef2;
+	--sheet: #f6f7f9;
+	--surface: #fff;
+	--sunken: #f3f5f8;
+	--line: #e4e7ec;
+	--line-strong: #c9d0da;
+	--text: #1b2330;
+	--muted: #5b6676;
+	--accent: #2b62d9;
+	--on-accent: #fff;
+	--accent-soft: color-mix(in srgb, var(--accent) 9%, var(--surface));
+	--ok: #1c7c4a;
+	--warn: #96600a;
+	--danger: #c22b3b;
+	--shadow-pop: 0 12px 32px rgb(20 30 50 / 16%), 0 2px 6px rgb(20 30 50 / 8%);
+	--radius: 12px;
+	--radius-s: 8px;
+	--side: 248px;
+	--gutter: 32px;
+	--font: "Hanken Grotesk", system-ui, sans-serif;
+	--ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+	/* Names used by the shared base styles and the chart script */
+	--font-family: var(--font);
+	--font-family-monospace: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+	--color-text: var(--text);
+	--color-text-heading: var(--text);
+	--color-text-link: var(--accent);
+	--color-text-link-hover: var(--accent);
+	--color-background: var(--canvas);
+	--chart-label-color: #5b6676;
+	--chart-grid-color: #e4e7ec;
+	--chart-line-1-color: #2b62d9;
+	--chart-line-2-color: #d98a1f;
+	--chart-line-3-color: #149a86;
+
+	color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+	--canvas: #0d1014;
+	--sheet: #13161b;
+	--surface: #1a1e25;
+	--sunken: #20252d;
+	--line: #2a313b;
+	--line-strong: #414b59;
+	--text: #e8ebf0;
+	--muted: #9ca7b6;
+	--accent: #7aa7ff;
+	--on-accent: #0b1424;
+	--accent-soft: color-mix(in srgb, var(--accent) 16%, var(--surface));
+	--ok: #5fd39a;
+	--warn: #f0b95a;
+	--danger: #ff8b96;
+	--shadow-pop: 0 16px 40px rgb(0 0 0 / 55%);
+	--chart-label-color: #9ca7b6;
+	--chart-grid-color: #2a313b;
+	--chart-line-1-color: #4f82ee;
+	--chart-line-2-color: #c98222;
+	--chart-line-3-color: #1f9d8a;
+
+	color-scheme: dark;
+}
+
+/* One hue per list item letter, mixed with the surface so it works in both themes */
+.tone-1 {
+	--tone: #3b6fe0;
+}
+
+.tone-2 {
+	--tone: #c07a12;
+}
+
+.tone-3 {
+	--tone: #12917c;
+}
+
+.tone-4 {
+	--tone: #9b4fb0;
+}
+
+.tone-5 {
+	--tone: #cc5a36;
+}
+
+.tone-6 {
+	--tone: #62718a;
+}
