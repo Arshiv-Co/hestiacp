@@ -1,0 +1,12 @@
+{
+	"version": "0.0.1",
+	"configurations": [
+		{
+			"name": "hestia-panel",
+			"runtimeExecutable": "node",
+			"runtimeArgs": ["dev/local-panel/serve.js"],
+			"port": 8083,
+			"url": "http://127.0.0.1:8083"
+		}
+	]
+}
