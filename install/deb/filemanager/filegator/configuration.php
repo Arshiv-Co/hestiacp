@@ -26,6 +26,11 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 $lang = $_SESSION["language"] ?? ($_SESSION["LANGUAGE"] ?? "en");
+$panel_theme = !empty($_SESSION["userTheme"])
+	? $_SESSION["userTheme"]
+	: $_SESSION["THEME"] ?? "default";
+$fm_theme = str_contains($panel_theme, "dark") ? "dark" : "light";
+$fm_asset = fn(string $path): string => "/fm/$path?" . @filemtime(__DIR__ . "/dist/$path");
 
 session_write_close();
 
@@ -269,39 +274,13 @@ $dist_config["services"]["Filegator\Services\Auth\AuthInterface"] = [
 ];
 
 $dist_config["services"]["Filegator\Services\View\ViewInterface"]["config"] = [
-	"add_to_head" => '
-	<link rel="stylesheet" href="/fm/css/hst-custom.css">
-    <style>
-        .logo {
-            width: 46px;
-        }
-    </style>
-    ',
-	"add_to_body" => '
-<script>
-    var checkVueLoaded = setInterval(function() {
-        if (document.getElementsByClassName("container").length) {
-            clearInterval(checkVueLoaded);
-            var navProfile = document.getElementsByClassName("navbar-item profile")[0]; navProfile.replaceWith(navProfile.cloneNode(true))
-            document.getElementsByClassName("navbar-item logout")[0].text="Exit to Control Panel \u00BB";
-            div = document.getElementsByClassName("container")[0];
-            callback = function(){
-                if (document.getElementsByClassName("navbar-item logout")[0]){
-                    if ( document.getElementsByClassName("navbar-item logout")[0].text != "Exit to Control Panel \u00BB" ){
-                        var navProfile = document.getElementsByClassName("navbar-item profile")[0]; navProfile.replaceWith(navProfile.cloneNode(true))
-                        document.getElementsByClassName("navbar-item logout")[0].text="Exit to Control Panel \u00BB";
-                    }
-                }
-            }
-            config = {
-                childList:true,
-                subtree:true
-            }
-            observer = new MutationObserver(callback);
-            observer.observe(div,config);
-        }
-    }, 200);
-</script>',
+	"add_to_head" =>
+		'<script>document.documentElement.dataset.theme="' .
+		$fm_theme .
+		'"</script><link rel="stylesheet" href="' .
+		$fm_asset("css/hst-custom.css") .
+		'">',
+	"add_to_body" => '<script src="' . $fm_asset("js/hst-custom.js") . '"></script>',
 ];
 
 return $dist_config;
