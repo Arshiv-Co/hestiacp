@@ -7,6 +7,7 @@ import {
 	moveFocusRight,
 	moveFocusUp,
 } from './navigation';
+import { openPage } from './pageLoader';
 
 /**
  * Shortcuts
@@ -48,12 +49,15 @@ export default function handleShortcuts() {
 			 * @param {KeyboardEvent} evt
 			 */
 			const func = (evt) => {
-				if (options.disabledInInput) {
-					// Don't enable shortcut keys in input, textarea, select fields
-					const element = evt.target.nodeType === 3 ? evt.target.parentNode : evt.target;
-					if (['input', 'textarea', 'selectbox'].includes(element.tagName.toLowerCase())) {
-						return;
-					}
+				const element = evt.target.nodeType === 3 ? evt.target.parentNode : evt.target;
+				const tagName = element.tagName.toLowerCase();
+				// An open select has the focus on its options and needs every key itself
+				if (tagName === 'option') {
+					return;
+				}
+				// Don't enable shortcut keys in input, textarea, select fields
+				if (options.disabledInInput && ['input', 'textarea', 'select'].includes(tagName)) {
+					return;
 				}
 
 				const validations = [
@@ -112,6 +116,20 @@ export default function handleShortcuts() {
 		},
 	});
 
+	// Digits open the menu items by position
+	for (let position = 1; position <= 9; position++) {
+		Alpine.store('shortcuts').register(
+			{ code: `Digit${position}` },
+			() => {
+				const link = document.querySelectorAll('.side-nav .side-link')[position - 1];
+				if (link) {
+					leavePage(link.href);
+				}
+			},
+			{ disabledInInput: true },
+		);
+	}
+
 	Alpine.store('shortcuts')
 		.register(
 			{ key: 'A' },
@@ -121,7 +139,7 @@ export default function handleShortcuts() {
 					return;
 				}
 
-				location.href = createButton.href;
+				openPage(createButton.href);
 			},
 			{ disabledInInput: true },
 		)
@@ -139,18 +157,9 @@ export default function handleShortcuts() {
 			{ disabledInInput: true },
 		)
 		.register({ code: 'Backspace', ctrlKey: true }, (_evt) => {
-			const redirect = document.querySelector('a.js-button-back').href;
-			if (!redirect) {
-				return;
-			}
-
-			if (Alpine.store('form').dirty && redirect) {
-				createConfirmationDialog({
-					message: Alpine.store('globals').CONFIRM_LEAVE_PAGE,
-					targetUrl: redirect,
-				});
-			} else if (redirect) {
-				location.href = redirect;
+			const backLink = document.querySelector('a.js-button-back');
+			if (backLink) {
+				leavePage(backLink.href);
 			}
 		})
 		.register(
@@ -159,139 +168,6 @@ export default function handleShortcuts() {
 				const searchBox = document.querySelector('.js-search-input');
 				if (searchBox) {
 					searchBox.focus();
-				}
-			},
-			{ disabledInInput: true },
-		)
-		.register(
-			{ code: 'Digit1' },
-			(_evt) => {
-				const target = document.querySelector('.main-menu .main-menu-item:nth-of-type(1) a');
-				if (!target) {
-					return;
-				}
-
-				if (Alpine.store('form').dirty) {
-					createConfirmationDialog({
-						message: Alpine.store('globals').CONFIRM_LEAVE_PAGE,
-						targetUrl: target.href,
-					});
-				} else {
-					location.href = target.href;
-				}
-			},
-			{ disabledInInput: true },
-		)
-		.register(
-			{ code: 'Digit2' },
-			(_evt) => {
-				const target = document.querySelector('.main-menu .main-menu-item:nth-of-type(2) a');
-				if (!target) {
-					return;
-				}
-
-				if (Alpine.store('form').dirty) {
-					createConfirmationDialog({
-						message: Alpine.store('globals').CONFIRM_LEAVE_PAGE,
-						targetUrl: target.href,
-					});
-				} else {
-					location.href = target.href;
-				}
-			},
-			{ disabledInInput: true },
-		)
-		.register(
-			{ code: 'Digit3' },
-			(_evt) => {
-				const target = document.querySelector('.main-menu .main-menu-item:nth-of-type(3) a');
-				if (!target) {
-					return;
-				}
-
-				if (Alpine.store('form').dirty) {
-					createConfirmationDialog({
-						message: Alpine.store('globals').CONFIRM_LEAVE_PAGE,
-						targetUrl: target.href,
-					});
-				} else {
-					location.href = target.href;
-				}
-			},
-			{ disabledInInput: true },
-		)
-		.register(
-			{ code: 'Digit4' },
-			(_evt) => {
-				const target = document.querySelector('.main-menu .main-menu-item:nth-of-type(4) a');
-				if (!target) {
-					return;
-				}
-
-				if (Alpine.store('form').dirty) {
-					createConfirmationDialog({
-						message: Alpine.store('globals').CONFIRM_LEAVE_PAGE,
-						targetUrl: target.href,
-					});
-				} else {
-					location.href = target.href;
-				}
-			},
-			{ disabledInInput: true },
-		)
-		.register(
-			{ code: 'Digit5' },
-			(_evt) => {
-				const target = document.querySelector('.main-menu .main-menu-item:nth-of-type(5) a');
-				if (!target) {
-					return;
-				}
-
-				if (Alpine.store('form').dirty) {
-					createConfirmationDialog({
-						message: Alpine.store('globals').CONFIRM_LEAVE_PAGE,
-						targetUrl: target.href,
-					});
-				} else {
-					location.href = target.href;
-				}
-			},
-			{ disabledInInput: true },
-		)
-		.register(
-			{ code: 'Digit6' },
-			(_evt) => {
-				const target = document.querySelector('.main-menu .main-menu-item:nth-of-type(6) a');
-				if (!target) {
-					return;
-				}
-
-				if (Alpine.store('form').dirty) {
-					createConfirmationDialog({
-						message: Alpine.store('globals').CONFIRM_LEAVE_PAGE,
-						targetUrl: target.href,
-					});
-				} else {
-					location.href = target.href;
-				}
-			},
-			{ disabledInInput: true },
-		)
-		.register(
-			{ code: 'Digit7' },
-			(_evt) => {
-				const target = document.querySelector('.main-menu .main-menu-item:nth-of-type(7) a');
-				if (!target) {
-					return;
-				}
-
-				if (Alpine.store('form').dirty) {
-					createConfirmationDialog({
-						message: Alpine.store('globals').CONFIRM_LEAVE_PAGE,
-						targetUrl: target.href,
-					});
-				} else {
-					location.href = target.href;
 				}
 			},
 			{ disabledInInput: true },
@@ -430,19 +306,14 @@ export default function handleShortcuts() {
 		.register(
 			{ code: 'Enter' },
 			() => {
-				if (Alpine.store('form').dirty) {
-					if (document.querySelector('dialog[open]')) {
-						const dialog = document.querySelector('dialog[open]');
-						dialog.querySelector('button[type="submit"]').click();
-					} else {
-						createConfirmationDialog({
-							message: Alpine.store('globals').CONFIRM_LEAVE_PAGE,
-							targetUrl: document.querySelector('.main-menu-item.focus a').href,
-						});
+				const dialog = document.querySelector('dialog[open]');
+				const menuLink = document.querySelector('.side-link.focus');
+				if (dialog) {
+					dialog.querySelector('button[type="submit"]')?.click();
+				} else if (Alpine.store('form').dirty) {
+					if (menuLink) {
+						leavePage(menuLink.href);
 					}
-				} else if (document.querySelector('dialog[open]')) {
-					const dialog = document.querySelector('dialog[open]');
-					dialog.querySelector('button[type="submit"]').click();
 				} else {
 					const element = document.querySelector(
 						'.js-units-container .js-unit.focus .shortcut-enter',
@@ -456,4 +327,16 @@ export default function handleShortcuts() {
 			},
 			{ propagate: true },
 		);
+}
+
+/** Opens a page, but asks first when the form has unsaved changes. */
+function leavePage(targetUrl) {
+	if (Alpine.store('form').dirty) {
+		createConfirmationDialog({
+			message: Alpine.store('globals').CONFIRM_LEAVE_PAGE,
+			targetUrl,
+		});
+	} else {
+		openPage(targetUrl);
+	}
 }

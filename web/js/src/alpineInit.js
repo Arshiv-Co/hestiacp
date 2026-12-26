@@ -26,13 +26,6 @@ export default function alpineInit() {
 			this.dirty = true;
 		},
 	});
-	document
-		.querySelectorAll('#main-form input, #main-form select, #main-form textarea')
-		.forEach((el) => {
-			el.addEventListener('change', () => {
-				Alpine.store('form').makeDirty();
-			});
-		});
 
 	// Notifications methods called by the view code
 	Alpine.data('notifications', () => ({
@@ -72,4 +65,16 @@ export default function alpineInit() {
 			this.open = false;
 		},
 	}));
+}
+
+// Marks the form as changed, so shortcuts ask before leaving the page
+export function trackFormChanges() {
+	Alpine.store('form').dirty = false;
+	document
+		.querySelectorAll('#main-form input, #main-form select, #main-form textarea')
+		.forEach((el) => {
+			el.addEventListener('change', () => {
+				Alpine.store('form').makeDirty();
+			});
+		});
 }

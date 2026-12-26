@@ -1,5 +1,5 @@
 <!doctype html>
-<html class="no-js" lang="<?= $_SESSION["LANGUAGE"] ?>">
+<html class="no-js" lang="en" data-theme="<?= ui_theme() ?>">
 
 <head>
 <?php
@@ -9,5 +9,5 @@ require $_SERVER["HESTIA"] . "/web/templates/includes/js.php";
 ?>
 </head>
 
-<body class="page-<?= strtolower($TAB) ?> lang-<?= $_SESSION["language"] ?>">
+<body class="page-<?= strtolower($TAB) ?> ui<?= $has_menu ?? false ? " has-menu" : "" ?>">
 	<div class="app">

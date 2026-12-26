@@ -20,12 +20,18 @@ export default function handleListSorting() {
 	});
 
 	// "Click outside" to close dropdown
-	document.addEventListener('click', (event) => {
+	const closeOnClickOutside = (event) => {
 		const isClickInside = sortingMenu.contains(event.target) || toggleButton.contains(event.target);
 		if (!isClickInside && !sortingMenu.classList.contains('u-hidden')) {
 			sortingMenu.classList.add('u-hidden');
 		}
-	});
+	};
+	document.addEventListener('click', closeOnClickOutside);
+	document.addEventListener(
+		'panel:leave',
+		() => document.removeEventListener('click', closeOnClickOutside),
+		{ once: true },
+	);
 
 	// Inner dropdown sorting behavior
 	sortingMenu.querySelectorAll('span').forEach((span) => {

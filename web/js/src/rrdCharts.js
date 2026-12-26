@@ -9,6 +9,24 @@ export default async function initRrdCharts() {
 	}
 
 	const Chart = await loadChartJs();
+	const charts = [];
+	const recolorCharts = () => {
+		for (const chart of charts) {
+			chart.options = getChartOptions(chart.options.scales.y.title.text);
+			for (const [index, dataset] of chart.data.datasets.entries()) {
+				dataset.borderColor = getLineColor(index);
+			}
+			chart.update('none');
+		}
+	};
+	document.addEventListener('panel:theme', recolorCharts);
+	const destroyCharts = () => {
+		document.removeEventListener('panel:theme', recolorCharts);
+		for (const chart of charts) {
+			chart.destroy();
+		}
+	};
+	document.addEventListener('panel:leave', destroyCharts, { once: true });
 
 	for (const chartCanvas of chartCanvases) {
 		const service = chartCanvas.dataset.service;
@@ -17,11 +35,17 @@ export default async function initRrdCharts() {
 		const chartData = prepareChartData(rrdData, period);
 		const chartOptions = getChartOptions(rrdData.unit);
 
-		new Chart(chartCanvas, {
-			type: 'line',
-			data: chartData,
-			options: chartOptions,
-		});
+		// Another page was opened while the numbers were on their way
+		if (!chartCanvas.isConnected) {
+			return;
+		}
+		charts.push(
+			new Chart(chartCanvas, {
+				type: 'line',
+				data: chartData,
+				options: chartOptions,
+			}),
+		);
 	}
 }
 
@@ -41,18 +65,20 @@ function prepareChartData(rrdData, period) {
 			return formatLabel(date, period);
 		}),
 		datasets: rrdData.meta.legend.map((legend, legendIndex) => {
-			const lineColor = getCssVariable(`--chart-line-${legendIndex + 1}-color`);
-
 			return {
 				label: legend,
 				data: rrdData.data.map((dataPoint) => dataPoint[legendIndex]),
 				tension: 0.3,
 				pointStyle: false,
 				borderWidth: 2,
-				borderColor: lineColor,
+				borderColor: getLineColor(legendIndex),
 			};
 		}),
 	};
+}
+
+function getLineColor(index) {
+	return getCssVariable(`--chart-line-${index + 1}-color`);
 }
 
 function formatLabel(date, period) {

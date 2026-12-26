@@ -123,11 +123,21 @@ if (isset($_SESSION["user"])) {
 	}
 }
 
-if ($_SESSION["RELEASE_BRANCH"] == "release" && $_SESSION["DEBUG_MODE"] == "false") {
-	define("JS_LATEST_UPDATE", "v=" . $_SESSION["VERSION"]);
-} else {
-	define("JS_LATEST_UPDATE", "r=" . time());
-}
+// Changes only when the built files change: browsers keep them cached, and the page loader
+// (web/js/src/pageLoader.js) knows when an open panel needs a fresh start
+define(
+	"JS_LATEST_UPDATE",
+	"v=" .
+		$_SESSION["VERSION"] .
+		"-" .
+		max(
+			array_map(fn($file) => (int) @filemtime($_SERVER["HESTIA"] . "/web/" . $file), [
+				"js/dist/main.min.js",
+				"css/panel.min.css",
+				"images/icons.svg",
+			]),
+		),
+);
 
 if (!defined("NO_AUTH_REQUIRED")) {
 	if (empty($_SESSION["LAST_ACTIVITY"]) || empty($_SESSION["INACTIVE_SESSION_TIMEOUT"])) {
@@ -184,6 +194,10 @@ if (!isset($_SESSION["look"])) {
 }
 
 require_once dirname(__FILE__) . "/i18n.php";
+require_once dirname(__FILE__) . "/panel_ui.php";
+require_once dirname(__FILE__) . "/panel_parts.php";
+require_once dirname(__FILE__) . "/panel_site.php";
+require_once dirname(__FILE__) . "/panel_form.php";
 
 $read_only = false;
 //accessing main.php via CLI doesn't set $_SESSION["userContext"], so we need to check if it's set before including policies.php
@@ -258,11 +272,15 @@ function render_page($user, $TAB, $page) {
 	// I think those variables should be passed via arguments
 	extract($GLOBALS, EXTR_SKIP);
 
+	$has_menu = true;
+	$open_account = empty($_SESSION["look"]) ? $_SESSION["user"] : $_SESSION["look"];
+	$heading = ui_heading($TAB, $page, get_user_data($open_account)[$open_account]);
+
 	// Header
 	include $__template_dir . "header.php";
 
 	// Panel
-	$panel = top_panel(empty($_SESSION["look"]) ? $_SESSION["user"] : $_SESSION["look"], $TAB);
+	$panel = top_panel($open_account, $heading);
 
 	// Body
 	include $__template_dir . "pages/" . $page . ".php";
@@ -335,7 +353,7 @@ function get_user_data($user) {
 	return $data;
 }
 
-function top_panel($user, $TAB) {
+function top_panel($user, array $heading) {
 	$panel = get_user_data($user);
 	// Load user's selected theme and do not change it when impersonting user
 	if (isset($panel[$user]["THEME"]) && !isset($_SESSION["look"])) {
@@ -373,7 +391,7 @@ function top_panel($user, $TAB) {
 		}
 	}
 
-	include dirname(__FILE__) . "/../templates/includes/panel.php";
+	include dirname(__FILE__) . "/../templates/includes/shell.php";
 	return $panel;
 }
 
@@ -543,7 +561,7 @@ function send_email($to, $subject, $mailtext, $from, $from_name, $to_name = "") 
 		}
 	}
 	$mail->MsgHTML($content);
-	$mail->Send();
+	return $mail->Send();
 }
 
 function list_timezones() {

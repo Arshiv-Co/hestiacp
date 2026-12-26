@@ -80,6 +80,7 @@ export function createConfirmationDialog({
 	title,
 	message = 'Are you sure?',
 	targetUrl,
+	onConfirm,
 	spinner = false,
 }) {
 	// Create the dialog
@@ -107,14 +108,14 @@ export function createConfirmationDialog({
 	const confirmButton = document.createElement('button');
 	confirmButton.type = 'submit';
 	confirmButton.classList.add('button');
-	confirmButton.textContent = 'OK';
+	confirmButton.textContent = Alpine.store('globals').CONFIRM_OK;
 	optionsElement.append(confirmButton);
 
 	const cancelButton = document.createElement('button');
 	cancelButton.type = 'button';
 	cancelButton.classList.add('button', 'button-secondary', 'u-ml5');
-	cancelButton.textContent = 'Cancel';
-	if (targetUrl) {
+	cancelButton.textContent = Alpine.store('globals').CONFIRM_CANCEL;
+	if (targetUrl || onConfirm) {
 		optionsElement.append(cancelButton);
 	}
 
@@ -122,6 +123,7 @@ export function createConfirmationDialog({
 
 	// Define named functions to handle the event listeners
 	const handleConfirm = () => {
+		onConfirm?.();
 		if (targetUrl) {
 			if (spinner) {
 				showSpinner();

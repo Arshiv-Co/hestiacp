@@ -1,9 +1,7 @@
 // Page navigation methods called by shortcuts
-const state = {
-	active_menu: 1,
-	menu_selector: '.main-menu-item',
-	menu_active_selector: '.active',
-};
+import { openPage } from './pageLoader';
+
+const MENU_SELECTOR = '.side-nav .side-link';
 
 export function moveFocusLeft() {
 	moveFocusLeftRight('left');
@@ -23,9 +21,9 @@ export function moveFocusUp() {
 
 // Navigate to whatever item has been selected in the UI by other shortcuts
 export function enterFocused() {
-	const activeMainMenuItem = document.querySelector(`${state.menu_selector}.focus a`);
-	if (activeMainMenuItem) {
-		location.href = activeMainMenuItem.getAttribute('href');
+	const focusedMenuLink = document.querySelector(`${MENU_SELECTOR}.focus`);
+	if (focusedMenuLink) {
+		openPage(focusedMenuLink.href);
 		return;
 	}
 
@@ -33,7 +31,7 @@ export function enterFocused() {
 		'.js-unit.focus .units-table-row-actions .shortcut-enter a',
 	);
 	if (activeUnit) {
-		location.href = activeUnit.getAttribute('href');
+		openPage(activeUnit.href);
 	}
 }
 
@@ -45,39 +43,25 @@ export function executeShortcut(elm) {
 	}
 
 	if (action === 'href') {
-		location.href = elm.querySelector('a').getAttribute('href');
+		openPage(elm.querySelector('a').href);
 	}
 }
 
+// Moves the highlight one menu item back or forward, starting from the current page
 function moveFocusLeftRight(direction) {
-	const menuSelector = state.menu_selector;
-	const activeSelector = state.menu_active_selector;
-	const menuItems = Array.from(document.querySelectorAll(menuSelector));
-	const currentFocused = document.querySelector(`${menuSelector}.focus`);
-	const currentActive = document.querySelector(`${menuSelector}${activeSelector}`);
-	let index = menuItems.indexOf(currentFocused);
-
-	if (index === -1) {
-		index = menuItems.indexOf(currentActive);
+	const links = Array.from(document.querySelectorAll(MENU_SELECTOR));
+	const from =
+		links.find((link) => link.classList.contains('focus')) ??
+		links.find((link) => link.ariaCurrent === 'page');
+	const next = links[links.indexOf(from) + (direction === 'left' ? -1 : 1)];
+	if (!next) {
+		return;
 	}
 
-	menuItems.forEach((item) => {
-		item.classList.remove('focus');
-	});
-
-	if (direction === 'left') {
-		if (index > 0) {
-			menuItems[index - 1].classList.add('focus');
-		} else {
-			switchMenu('last');
-		}
-	} else if (direction === 'right') {
-		if (index < menuItems.length - 1) {
-			menuItems[index + 1].classList.add('focus');
-		} else {
-			switchMenu('first');
-		}
+	for (const link of links) {
+		link.classList.toggle('focus', link === next);
 	}
+	next.scrollIntoView({ block: 'nearest' });
 }
 
 function moveFocusUpDown(direction) {
@@ -107,16 +91,4 @@ function moveFocusUpDown(direction) {
 		top: units[index].getBoundingClientRect().top - 200 + window.scrollY,
 		behavior: 'smooth',
 	});
-}
-
-function switchMenu(position = 'first') {
-	if (state.active_menu === 0) {
-		state.active_menu = 1;
-		state.menu_selector = '.main-menu-item';
-		state.menu_active_selector = '.active';
-
-		const menuItems = document.querySelectorAll(state.menu_selector);
-		const focusedIndex = position === 'first' ? 0 : menuItems.length - 1;
-		menuItems[focusedIndex].classList.add('focus');
-	}
 }
